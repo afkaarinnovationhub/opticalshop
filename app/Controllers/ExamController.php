@@ -12,7 +12,7 @@ use App\Models\Exam;
 use App\Services\Prescription;
 
 /**
- * Eye exams. Doctors/admins record; everyone with exams.view can see and print.
+ * Exams. Doctors/admins record; everyone with exams.view can see and print.
  * Exam history is visible from any branch (clinical continuity); editing is
  * limited to exams of the user's own branch (admins: any).
  */
@@ -33,7 +33,7 @@ final class ExamController extends Controller
         }
         [$exams, $pager] = Exam::list(Auth::branchId(), $f);
         $this->view('exams/index', [
-            'title'   => 'Eye exams',
+            'title'   => 'Exams',
             'exams'   => $exams,
             'pager'   => $pager,
             'f'       => $f,
@@ -48,7 +48,7 @@ final class ExamController extends Controller
             // Step 1: pick the customer.
             $q = (string) input('q', '');
             [$customers] = $q !== '' ? Customer::search($q, 15) : [[]];
-            $this->view('exams/pick_customer', ['title' => 'New eye exam', 'customers' => $customers, 'q' => $q]);
+            $this->view('exams/pick_customer', ['title' => 'New exam', 'customers' => $customers, 'q' => $q]);
             return;
         }
         $customer = Customer::find($customerId) ?? $this->notFound('Customer not found.');
@@ -56,7 +56,7 @@ final class ExamController extends Controller
 
         $previous = Exam::forCustomer($customerId)[0] ?? null;
         $this->view('exams/form', [
-            'title'    => 'New eye exam',
+            'title'    => 'New exam',
             'exam'     => null,
             'customer' => $customer,
             'previous' => $previous,
@@ -88,7 +88,7 @@ final class ExamController extends Controller
     {
         $exam = Exam::find($id) ?? $this->notFound('Exam not found.');
         $this->view('exams/show', [
-            'title'   => 'Eye exam · ' . $exam['customer_name'],
+            'title'   => 'Exam · ' . $exam['customer_name'],
             'exam'    => $exam,
             'canEdit' => $this->canEdit($exam),
         ]);
@@ -101,7 +101,7 @@ final class ExamController extends Controller
             $this->forbidden('This exam belongs to another branch.');
         }
         $this->view('exams/form', [
-            'title'    => 'Edit eye exam',
+            'title'    => 'Edit exam',
             'exam'     => $exam,
             'customer' => Customer::find((int) $exam['customer_id']),
             'previous' => null,

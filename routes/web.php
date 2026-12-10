@@ -75,7 +75,7 @@ $router->get('/customers/{id}/edit',     [CustomerController::class, 'edit'],   
 $router->post('/customers/{id}',         [CustomerController::class, 'update'],  'customers.edit');
 $router->post('/customers/{id}/delete',  [CustomerController::class, 'destroy'], 'customers.delete');
 
-// Eye exams / prescriptions (Phase 1)
+// Exams / prescriptions (Phase 1)
 $router->get('/exams',                   [ExamController::class, 'index'],  'exams.view');
 $router->get('/exams/create',            [ExamController::class, 'create'], 'exams.manage');
 $router->post('/exams',                  [ExamController::class, 'store'],  'exams.manage');

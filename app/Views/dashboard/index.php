@@ -34,7 +34,7 @@ if (isset($low_count)) {
     </div>
     <div class="flex flex-wrap gap-2">
         <?php if ($pos && Auth::branchId()): ?><a href="<?= url('/pos') ?>" class="btn-primary">New sale (POS)</a><?php endif; ?>
-        <?php if (can('exams.manage')): ?><a href="<?= url('/exams/create') ?>" class="btn-<?= $pos ? 'light' : 'primary' ?>">New eye exam</a><?php endif; ?>
+        <?php if (can('exams.manage')): ?><a href="<?= url('/exams/create') ?>" class="btn-<?= $pos ? 'light' : 'primary' ?>">New exam</a><?php endif; ?>
         <?php if (can('customers.create')): ?><a href="<?= url('/customers/create') ?>" class="btn-light">New customer</a><?php endif; ?>
     </div>
 </div>

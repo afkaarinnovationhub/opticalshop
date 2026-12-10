@@ -53,7 +53,7 @@ final class SaleController extends Controller
             'jobs'     => \App\Models\JobOrder::forSale($id),
             'branch'   => $branch,
             'logo'     => Branch::logoFor($branch),
-            'shopName' => Setting::get('shop_name', 'Mogadisho Watch & Optical'),
+            'shopName' => Setting::get('shop_name', 'Optical Shop'),
             'phones'   => implode(' / ', array_filter([$branch['phone'], $branch['phone2']])) ?: Setting::get('shop_phones', ''),
             'address'  => $branch['address'] ?: Setting::get('shop_address', ''),
             'footer'   => $branch['receipt_footer'] ?: Setting::get('receipt_footer', ''),

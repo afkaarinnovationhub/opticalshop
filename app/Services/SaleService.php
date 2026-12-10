@@ -116,7 +116,7 @@ final class SaleService
                 if ($feeC > 0) {
                     $lines[] = [
                         'product' => null, 'qty' => 1, 'priceC' => $feeC, 'costC' => 0, 'discC' => 0, 'totalC' => $feeC,
-                        'name' => 'Eye exam fee (' . format_date($exam['exam_date']) . ')', 'sku' => null,
+                        'name' => 'Exam fee (' . format_date($exam['exam_date']) . ')', 'sku' => null,
                     ];
                 }
             }

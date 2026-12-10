@@ -6,7 +6,7 @@ namespace App\Models;
 use App\Core\Database as DB;
 use App\Core\Paginator;
 
-/** Eye exams / prescriptions (one record per visit). */
+/** Exams / prescriptions (one record per visit). */
 final class Exam
 {
     private const SELECT = 'SELECT e.*, c.full_name AS customer_name, c.customer_code, c.phone AS customer_phone,

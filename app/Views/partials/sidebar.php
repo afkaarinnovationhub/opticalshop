@@ -31,7 +31,7 @@ $groups = [
     'Main' => [
         ['Dashboard',      '/',              'dashboard.view',   'home'],
         ['Customers',      '/customers',     'customers.view',   'users'],
-        ['Eye Exams',      '/exams',         'exams.view',       'eye'],
+        ['Exams',      '/exams',         'exams.view',       'eye'],
     ],
     'Sales' => [
         ['POS',            '/pos',           'pos.use',          'cart'],

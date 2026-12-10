@@ -201,7 +201,7 @@ final class ReportService
         $p = [];
         $w = self::scope($f, 's.created_at', 's.branch_id', $p);
         $byCat = ($f['by'] ?? 'product') === 'category';
-        $key = $byCat ? "COALESCE(c.name, 'Services (exam fees)')" : "COALESCE(CONCAT(pr.sku, ' · ', pr.name), 'Eye exam fees')";
+        $key = $byCat ? "COALESCE(c.name, 'Services (exam fees)')" : "COALESCE(CONCAT(pr.sku, ' · ', pr.name), 'Exam fees')";
         $rows = DB::fetchAll(
             "SELECT $key AS item, " . ($byCat ? '' : "COALESCE(c.name, 'Services') AS category, ") . "
                     SUM(si.quantity) AS qty, SUM(si.line_total) AS revenue
@@ -315,7 +315,7 @@ final class ReportService
         $p = [];
         $w = self::scope($f, 's.created_at', 's.branch_id', $p);
         $byCat = ($f['by'] ?? 'product') === 'category';
-        $key = $byCat ? "COALESCE(c.name, 'Services (exam fees)')" : "COALESCE(CONCAT(pr.sku, ' · ', pr.name), 'Eye exam fees')";
+        $key = $byCat ? "COALESCE(c.name, 'Services (exam fees)')" : "COALESCE(CONCAT(pr.sku, ' · ', pr.name), 'Exam fees')";
         $rows = DB::fetchAll(
             "SELECT $key AS item, SUM(si.quantity) AS qty, SUM(si.line_total) AS revenue, SUM(si.unit_cost * si.quantity) AS cost
              FROM sale_items si JOIN sales s ON s.id = si.sale_id

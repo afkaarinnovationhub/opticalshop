@@ -47,7 +47,7 @@ if (!empty($previous)) {
 ?>
 <div class="mb-6">
     <a href="<?= $isEdit ? url('/exams/' . (int) $exam['id']) : customer_url((int) $c['id']) ?>" class="back-link text-sm text-slate-500 hover:text-slate-700">&larr; <?= $isEdit ? 'Exam' : e($c['full_name']) ?></a>
-    <h1 class="page-title mt-1"><?= $isEdit ? 'Edit eye exam' : 'New eye exam' ?></h1>
+    <h1 class="page-title mt-1"><?= $isEdit ? 'Edit exam' : 'New exam' ?></h1>
 </div>
 
 <form method="post" action="<?= $action ?>" class="space-y-6" data-enter-next id="exam-form" data-previous='<?= e($prevJson) ?>'>
