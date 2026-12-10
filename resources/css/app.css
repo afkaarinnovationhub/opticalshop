@@ -1,0 +1,7 @@
+/* Tailwind CLI entry point. Build with:
+   tailwindcss -i resources/css/app.css -o public/assets/css/app.css --minify
+   (the standalone CLI bundles postcss-import, so these @imports are resolved) */
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "./components.css";
+@import "tailwindcss/utilities";

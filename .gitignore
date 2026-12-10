@@ -1,0 +1,12 @@
+.env
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/uploads/logos/*
+!/storage/uploads/logos/.gitkeep
+/storage/imports/*
+!/storage/imports/.gitkeep
+/vendor/
+/node_modules/
+TEST-ACCOUNTS.md
+/storage/backups/*
+!/storage/backups/.htaccess

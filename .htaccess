@@ -1,0 +1,12 @@
+# Root .htaccess (used when the project folder itself is web-accessible,
+# e.g. XAMPP at http://localhost/opticalshop). Everything is routed into
+# /public so that app/, config/, storage/ and .env are never served.
+# On a VPS, point the virtual host DocumentRoot at /public instead.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
