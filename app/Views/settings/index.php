@@ -22,7 +22,7 @@ $s = fn (string $k, $d = '') => old($k, $settings[$k] ?? $d);
                 <?= field_error('shop_phones') ?>
             </div>
             <div>
-                <label class="label" for="exam_fee">Eye exam fee (USD) *</label>
+                <label class="label" for="exam_fee">Exam fee (USD) *</label>
                 <div class="relative">
                     <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-slate-400">$</span>
                     <input class="<?= input_class('exam_fee', 'pl-7') ?>" id="exam_fee" name="exam_fee" type="number" step="0.01" min="0" value="<?= e($s('exam_fee', '0.00')) ?>" required>

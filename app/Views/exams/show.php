@@ -7,7 +7,7 @@ $age = customer_age(['date_of_birth' => $exam['date_of_birth'], 'age' => $exam['
 <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
     <div>
         <a href="<?= customer_url((int) $exam['customer_id']) ?>" class="back-link text-sm text-slate-500 hover:text-slate-700">&larr; <?= e($exam['customer_name']) ?></a>
-        <h1 class="page-title mt-1">Eye exam · <?= e(format_date($exam['exam_date'])) ?></h1>
+        <h1 class="page-title mt-1">Exam · <?= e(format_date($exam['exam_date'])) ?></h1>
         <p class="text-sm text-slate-500">Dr. <?= e($exam['doctor_name'] ?? '—') ?> · <?= e($exam['branch_name']) ?></p>
     </div>
     <div class="flex flex-wrap gap-2">

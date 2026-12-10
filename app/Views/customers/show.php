@@ -56,7 +56,7 @@ $changes = function (array $now, ?array $prev): array {
     </div>
     <div class="flex flex-wrap gap-2">
         <?php if (can('exams.manage')): ?>
-            <a href="<?= url('/exams/create', ['customer_id' => (int) $c['id']]) ?>" data-modal class="btn-primary">+ New eye exam</a>
+            <a href="<?= url('/exams/create', ['customer_id' => (int) $c['id']]) ?>" data-modal class="btn-primary">+ New exam</a>
         <?php endif; ?>
         <?php if (can('pos.use')): ?>
             <a href="<?= url('/pos', ['customer_id' => (int) $c['id']]) ?>" class="btn-light">New sale</a>
@@ -77,7 +77,7 @@ $changes = function (array $now, ?array $prev): array {
 <!-- Summary -->
 <div class="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     <div class="card card-body">
-        <div class="text-xs text-slate-500">Eye exams</div>
+        <div class="text-xs text-slate-500">Exams</div>
         <div class="mt-1 text-xl font-semibold"><?= count($exams) ?></div>
         <div class="text-xs text-slate-400"><?= $exams ? 'Last: ' . e(format_date($exams[0]['exam_date'])) : 'None yet' ?></div>
     </div>
@@ -119,7 +119,7 @@ $changes = function (array $now, ?array $prev): array {
     <!-- Prescriptions -->
     <div x-show="tab === 'rx'">
         <?php if (!$exams): ?>
-            <div class="card card-body py-10 text-center text-sm text-slate-400">No eye exams yet.</div>
+            <div class="card card-body py-10 text-center text-sm text-slate-400">No exams yet.</div>
         <?php else: ?>
         <div class="grid gap-5 lg:grid-cols-4">
             <!-- Exam list (newest first) -->

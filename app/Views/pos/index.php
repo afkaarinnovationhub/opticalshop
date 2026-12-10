@@ -194,7 +194,7 @@ $cfg = [
                 </template>
                 <template x-if="feeC">
                     <li class="flex items-center justify-between bg-amber-50/70 px-4 py-2.5">
-                        <div><div class="text-sm font-medium text-slate-800">Eye exam fee</div><div class="text-xs text-slate-400" x-text="selectedExam ? 'Exam ' + selectedExam.date : ''"></div></div>
+                        <div><div class="text-sm font-medium text-slate-800">Exam fee</div><div class="text-xs text-slate-400" x-text="selectedExam ? 'Exam ' + selectedExam.date : ''"></div></div>
                         <div class="text-right"><div class="text-sm font-semibold tabular-nums" x-text="fmt(feeC)"></div>
                             <button type="button" class="text-xs text-slate-400 hover:text-red-600" @click="examFee = false">Remove</button></div>
                     </li>

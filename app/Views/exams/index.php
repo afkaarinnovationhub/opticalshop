@@ -1,11 +1,11 @@
 <?php use App\Services\Prescription as Rx; ?>
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>
-        <h1 class="page-title">Eye exams</h1>
+        <h1 class="page-title">Exams</h1>
         <p class="text-sm text-slate-500"><?= $f['from'] === date('Y-m-d') && $f['to'] === date('Y-m-d') ? "Today's exams" : 'Exams in the selected period' ?><?= App\Core\Auth::branchId() ? '' : ' · all branches' ?></p>
     </div>
     <?php if (can('exams.manage')): ?>
-        <a href="<?= url('/exams/create') ?>" data-modal class="btn-primary">+ New eye exam</a>
+        <a href="<?= url('/exams/create') ?>" data-modal class="btn-primary">+ New exam</a>
     <?php endif; ?>
 </div>
 

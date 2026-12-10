@@ -9,7 +9,7 @@ SET NAMES utf8mb4;
 
 -- Default branch
 INSERT INTO branches (id, code, name, address, phone, phone2, receipt_footer, active) VALUES
-  (1, 'MWO1', 'Mogadisho Watch & Optical – Main', 'Mogadishu, Somalia', NULL, NULL, NULL, 1);
+  (1, 'MWO1', 'Optical Shop – Main', 'Mogadishu, Somalia', NULL, NULL, NULL, 1);
 
 -- Default admin (password: Admin@123, must change on first login)
 INSERT INTO users (id, branch_id, full_name, username, password_hash, role, active, must_change_password) VALUES
@@ -31,7 +31,7 @@ INSERT INTO payment_methods (name, sort_order) VALUES
 
 -- Global settings (edit in Settings screen)
 INSERT INTO settings (setting_key, setting_value) VALUES
-  ('shop_name',      'Mogadisho Watch & Optical'),
+  ('shop_name',      'Optical Shop'),
   ('shop_phones',    ''),
   ('shop_address',   'Mogadishu, Somalia'),
   ('shop_logo',      ''),

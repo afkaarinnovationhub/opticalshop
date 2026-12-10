@@ -25,9 +25,9 @@ $shopLogo = setting('shop_logo');
             <?php if ($shopLogo): ?>
                 <img src="<?= url('/media/logo/' . $shopLogo) ?>" alt="" class="h-9 w-9 rounded-lg bg-white object-contain p-0.5">
             <?php else: ?>
-                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">MWO</span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">OS</span>
             <?php endif; ?>
-            <span class="text-sm font-semibold leading-tight text-white"><?= e(setting('shop_name', 'MWO Optical')) ?></span>
+            <span class="text-sm font-semibold leading-tight text-white"><?= e(setting('shop_name', 'Optical Shop')) ?></span>
         </a>
         <?php include BASE_DIR . '/app/Views/partials/sidebar.php'; ?>
         <div class="border-t border-white/10 p-4 text-xs text-slate-400">

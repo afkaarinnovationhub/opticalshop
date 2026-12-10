@@ -6,7 +6,7 @@
 use App\Models\Customer;
 use App\Services\Prescription as Rx;
 
-$shopName = setting('shop_name', 'Mogadisho Watch & Optical');
+$shopName = setting('shop_name', 'Optical Shop');
 $phones = implode('  ·  ', array_filter([$branch['phone'] ?? null, $branch['phone2'] ?? null])) ?: setting('shop_phones', '');
 $address = ($branch['address'] ?? '') ?: setting('shop_address', '');
 $age = customer_age(['date_of_birth' => $exam['date_of_birth'], 'age' => $exam['age'], 'created_at' => $exam['customer_created_at']]);

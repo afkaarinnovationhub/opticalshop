@@ -19,7 +19,7 @@ use App\Services\Prescription as Rx;
 <?php if (!$sale['customer_id']): ?>
     <div class="card card-body max-w-3xl text-sm text-red-700">A job order needs a customer. This was a walk-in sale.</div>
 <?php elseif (!$exams): ?>
-    <div class="card card-body max-w-3xl text-sm text-red-700">This customer has no eye exam. Record the prescription first (Eye Exams), then create the job.</div>
+    <div class="card card-body max-w-3xl text-sm text-red-700">This customer has no exam. Record the prescription first (Exams), then create the job.</div>
 <?php else: ?>
 <form method="post" action="<?= url('/sales/' . (int) $sale['id'] . '/job') ?>" class="card max-w-3xl">
     <?= csrf_field() ?>

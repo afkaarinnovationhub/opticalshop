@@ -79,7 +79,7 @@ final class JobOrderService
             }
             $examId = $examId ?: ((int) $sale['exam_id'] ?: null);
             if (!$examId) {
-                self::fail('Attach a prescription: a job order needs the eye exam to cut the lenses.');
+                self::fail('Attach a prescription: a job order needs the exam to cut the lenses.');
             }
             $exam = DB::fetch('SELECT id, customer_id FROM exams WHERE id = ?', [$examId]);
             if (!$exam || (int) $exam['customer_id'] !== (int) $sale['customer_id']) {

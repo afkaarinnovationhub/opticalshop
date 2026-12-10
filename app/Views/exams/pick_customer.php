@@ -1,6 +1,6 @@
 <div class="mb-6">
-    <a href="<?= url('/exams') ?>" class="back-link text-sm text-slate-500 hover:text-slate-700">&larr; Eye exams</a>
-    <h1 class="page-title mt-1">New eye exam — choose customer</h1>
+    <a href="<?= url('/exams') ?>" class="back-link text-sm text-slate-500 hover:text-slate-700">&larr; Exams</a>
+    <h1 class="page-title mt-1">New exam — choose customer</h1>
 </div>
 
 <div class="max-w-3xl space-y-4">

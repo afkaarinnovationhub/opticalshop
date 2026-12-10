@@ -9,7 +9,7 @@ $appUrl = rtrim((string) Env::get('APP_URL', 'http://localhost'), '/');
 
 return [
     'app' => [
-        'name'      => Env::get('APP_NAME', 'MWO Optical'),
+        'name'      => Env::get('APP_NAME', 'Optical Shop'),
         'url'       => $appUrl,
         // Path part of APP_URL, e.g. "/opticalshop" (empty when served at domain root)
         'base_path' => rtrim((string) (parse_url($appUrl, PHP_URL_PATH) ?? ''), '/'),
