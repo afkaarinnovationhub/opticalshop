@@ -25,5 +25,5 @@ $compiled = BASE_DIR . '/public/assets/css/app.css';
     </style>
 <?php endif; ?>
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
-<script defer src="<?= asset('assets/js/app.js') ?>"></script>
-<script defer src="<?= asset('assets/js/modal.js') ?>"></script>
+<script defer src="<?= asset('assets/js/app.js') ?>?v=<?= filemtime(BASE_DIR . '/public/assets/js/app.js') ?>"></script>
+<script defer src="<?= asset('assets/js/modal.js') ?>?v=<?= filemtime(BASE_DIR . '/public/assets/js/modal.js') ?>"></script>

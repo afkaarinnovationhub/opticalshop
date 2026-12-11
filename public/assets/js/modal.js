@@ -13,27 +13,36 @@
 (function () {
   const base = (document.querySelector('meta[name="app-base"]') || {}).content || '';
   const STAY = [base + '/customers', base + '/exams', base + '/suppliers']; // sections that open inside the modal
-  let root, body, titleEl, dirty = false, busy = false;
+  let root, panel, body, titleEl, subEl, dirty = false, busy = false;
+  // Panel widths a page can ask for with data-modal-size on any element.
+  const SIZES = { sm: 'max-w-md', md: 'max-w-2xl', lg: 'max-w-3xl', xl: 'max-w-5xl' };
 
   function build() {
     root = document.createElement('div');
     root.id = 'app-modal';
-    root.className = 'fixed inset-0 z-50 hidden';
+    root.className = 'fixed inset-0 z-50 hidden overflow-y-auto';
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
     root.innerHTML =
-      '<div class="absolute inset-0 bg-slate-900/50 backdrop-blur-[1px]" data-modal-close></div>' +
-      '<div class="relative mx-auto my-4 flex max-h-[calc(100vh-2rem)] w-[96%] max-w-5xl flex-col overflow-hidden rounded-2xl bg-slate-100 shadow-2xl sm:my-8 sm:max-h-[calc(100vh-4rem)]">' +
-      '  <div class="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3">' +
-      '    <span class="truncate text-sm font-semibold text-slate-700" id="app-modal-title"></span>' +
-      '    <button type="button" class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800" data-modal-close aria-label="Close (Esc)">' +
-      '      <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<div class="app-modal-backdrop absolute inset-0 bg-black/40 backdrop-blur-[2px]" data-modal-close></div>' +
+      '<div class="pointer-events-none relative flex min-h-full items-center justify-center p-3 sm:p-6">' +
+      '  <div class="app-modal-panel pointer-events-auto flex max-h-[calc(100vh-1.5rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-slate-50 shadow-2xl ring-1 ring-black/5 sm:max-h-[calc(100vh-3rem)]">' +
+      '    <div class="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-4">' +
+      '      <div class="min-w-0">' +
+      '        <h2 class="truncate text-base font-semibold tracking-tight text-slate-900" id="app-modal-title"></h2>' +
+      '        <p class="mt-0.5 hidden text-sm text-slate-500" id="app-modal-sub"></p>' +
+      '      </div>' +
+      '      <button type="button" class="-mr-2 rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-900" data-modal-close aria-label="Close (Esc)">' +
+      '        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '    </div>' +
+      '    <div class="app-modal-body overflow-y-auto overscroll-contain p-6" id="app-modal-body"></div>' +
       '  </div>' +
-      '  <div class="overflow-y-auto p-5 sm:p-6" id="app-modal-body"></div>' +
       '</div>';
     document.body.appendChild(root);
     body = root.querySelector('#app-modal-body');
     titleEl = root.querySelector('#app-modal-title');
+    subEl = root.querySelector('#app-modal-sub');
+    panel = root.querySelector('.app-modal-panel');
 
     root.addEventListener('click', function (e) {
       if (e.target.closest('[data-modal-close]')) { e.preventDefault(); close(); return; }
@@ -105,7 +114,7 @@
       }
       body.innerHTML = html;
       const frag = body.querySelector('[data-modal-fragment]');
-      titleEl.textContent = frag ? frag.dataset.title : '';
+      dress(frag);
       runScripts(body);
       body.scrollTop = 0;
       const auto = body.querySelector('[autofocus]') || body.querySelector('input:not([type=hidden]), select, textarea');
@@ -116,6 +125,34 @@
       body.style.opacity = '';
       busy = false;
     }
+  }
+
+  /**
+   * Fit the panel to the page inside it:
+   *  - [data-modal-head]: its .page-title becomes the modal title (no duplicate heading)
+   *  - [data-modal-size="sm|md|lg|xl"]: panel width (default xl)
+   *  - [data-modal-plain]: a single form; white panel, no card-in-card
+   */
+  function dress(frag) {
+    const head = frag && frag.querySelector('[data-modal-head]');
+    const h = head && head.querySelector('.page-title');
+    if (h) {
+      titleEl.innerHTML = h.innerHTML;
+      const sub = head.querySelector('[data-modal-sub]');
+      subEl.textContent = sub ? sub.textContent.trim() : '';
+      subEl.classList.toggle('hidden', !sub);
+      head.hidden = true;
+    } else {
+      titleEl.textContent = frag ? frag.dataset.title : '';
+      subEl.classList.add('hidden');
+    }
+    const sized = frag && frag.querySelector('[data-modal-size]');
+    const size = SIZES[sized ? sized.dataset.modalSize : 'xl'] || SIZES.xl;
+    Object.values(SIZES).forEach(c => panel.classList.remove(c));
+    panel.classList.add(size);
+    const plain = !!(frag && frag.querySelector('[data-modal-plain]'));
+    panel.classList.toggle('bg-white', plain);
+    panel.classList.toggle('bg-slate-50', !plain);
   }
 
   /** Scripts inserted with innerHTML don't run; re-create them so they do. */

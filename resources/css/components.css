@@ -43,4 +43,15 @@
   .nav-link:hover .nav-icon { @apply text-slate-200; }
   .nav-link-active { @apply bg-white font-medium text-slate-950 shadow-sm hover:bg-white hover:text-slate-950; }
   .nav-link-active .nav-icon, .nav-link-active:hover .nav-icon { @apply text-slate-950; }
+
+  /* App modal (public/assets/js/modal.js) */
+  .app-modal-panel    { animation: modal-in .18s cubic-bezier(.2,.8,.2,1); }
+  .app-modal-backdrop { animation: modal-fade .18s ease-out; }
 }
+
+/* Inputs and selects share one height so rows line up (date inputs included). */
+input.input:not([type=checkbox]):not([type=radio]), select.input { height: 2.5rem; }
+
+@keyframes modal-in   { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes modal-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .app-modal-panel, .app-modal-backdrop { animation: none; } }

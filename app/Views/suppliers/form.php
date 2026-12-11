@@ -4,12 +4,12 @@ $v = fn (string $k, $d = '') => old($k, $supplier[$k] ?? $d);
 $action = $isEdit ? url('/suppliers/' . (int) $supplier['id']) : url('/suppliers');
 $back = $isEdit ? url('/suppliers/' . (int) $supplier['id']) : url('/suppliers');
 ?>
-<div class="mb-6">
+<div class="mb-6" data-modal-head>
     <a href="<?= $back ?>" class="back-link text-sm text-slate-500 hover:text-slate-700">&larr; Suppliers</a>
     <h1 class="page-title mt-1"><?= $isEdit ? 'Edit supplier' : 'New supplier' ?></h1>
 </div>
 
-<form method="post" action="<?= $action ?>" class="card max-w-3xl" data-enter-next>
+<form method="post" action="<?= $action ?>" class="card max-w-3xl" data-enter-next data-modal-plain data-modal-size="md">
     <?= csrf_field() ?>
     <div class="card-body grid gap-5 sm:grid-cols-2">
         <div class="sm:col-span-2">
@@ -62,7 +62,7 @@ $back = $isEdit ? url('/suppliers/' . (int) $supplier['id']) : url('/suppliers')
             </label>
         <?php endif; ?>
     </div>
-    <div class="flex justify-end gap-2 border-t border-slate-200 px-5 py-4">
+    <div class="form-footer flex justify-end gap-2 border-t border-slate-200 px-5 py-4">
         <button class="btn-primary order-last"><?= $isEdit ? 'Save changes' : 'Add supplier' ?></button>
         <a href="<?= $back ?>" class="btn-light" data-modal-close>Cancel</a>
     </div>
