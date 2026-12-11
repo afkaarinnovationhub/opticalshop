@@ -14,36 +14,36 @@ $rows = $exam ? array_filter(Rx::ROWS, fn ($k) => Rx::rowHasData($exam, $k), ARR
 <style>
     @page { size: A5 portrait; margin: 8mm; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #e2e8f0; font-family: "Segoe UI", system-ui, Arial, sans-serif; color: #0f172a; font-size: 9.5pt; }
+    body { margin: 0; background: #e6e6e6; font-family: "Segoe UI", system-ui, Arial, sans-serif; color: #141414; font-size: 9.5pt; }
     .sheet { width: 148mm; min-height: 210mm; margin: 16px auto; padding: 8mm; background: #fff; box-shadow: 0 4px 24px rgba(15,23,42,.15); }
-    .head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #0f172a; padding-bottom: 6px; }
-    .head .t { font-size: 8pt; letter-spacing: .2em; text-transform: uppercase; color: #64748b; }
+    .head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #141414; padding-bottom: 6px; }
+    .head .t { font-size: 8pt; letter-spacing: .2em; text-transform: uppercase; color: #737373; }
     .jobno { font-family: Consolas, monospace; font-size: 17pt; font-weight: 800; }
     .due { text-align: right; }
     .due .d { font-size: 14pt; font-weight: 800; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin: 8px 0; }
-    .lbl { font-size: 7pt; text-transform: uppercase; letter-spacing: .1em; color: #64748b; display: block; }
+    .lbl { font-size: 7pt; text-transform: uppercase; letter-spacing: .1em; color: #737373; display: block; }
     .val { font-weight: 600; }
-    h3 { font-size: 8pt; letter-spacing: .16em; text-transform: uppercase; margin: 12px 0 4px; color: #1d4ed8; }
+    h3 { font-size: 8pt; letter-spacing: .16em; text-transform: uppercase; margin: 12px 0 4px; color: #141414; }
     table.rx { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-    table.rx th, table.rx td { border: 1px solid #cbd5e1; padding: 5px 3px; text-align: center; }
-    table.rx thead th { background: #f1f5f9; font-size: 7.5pt; }
+    table.rx th, table.rx td { border: 1px solid #d2d2d2; padding: 5px 3px; text-align: center; }
+    table.rx thead th { background: #f4f4f4; font-size: 7.5pt; }
     table.rx td { font-family: Consolas, monospace; font-weight: 700; font-size: 10.5pt; }
     table.rx tbody th { text-align: left; font-size: 7.5pt; text-transform: uppercase; }
-    .items { border: 1px solid #cbd5e1; border-radius: 6px; }
-    .items div { padding: 5px 8px; border-bottom: 1px solid #e2e8f0; }
+    .items { border: 1px solid #d2d2d2; border-radius: 6px; }
+    .items div { padding: 5px 8px; border-bottom: 1px solid #e6e6e6; }
     .items div:last-child { border-bottom: 0; }
-    .role { display: inline-block; width: 44px; font-size: 7pt; font-weight: 700; text-transform: uppercase; color: #fff; background: #1d4ed8; border-radius: 3px; text-align: center; margin-right: 6px; }
-    .role.lens { background: #7c3aed; } .role.other { background: #64748b; }
-    .sub { color: #64748b; font-size: 8pt; margin-left: 50px; }
-    .notes { border: 2px dashed #94a3b8; padding: 6px 8px; min-height: 16mm; white-space: pre-line; }
+    .role { display: inline-block; width: 44px; font-size: 7pt; font-weight: 700; text-transform: uppercase; color: #fff; background: #141414; border-radius: 3px; text-align: center; margin-right: 6px; }
+    .role.lens { background: #645c77; } .role.other { background: #737373; }
+    .sub { color: #737373; font-size: 8pt; margin-left: 50px; }
+    .notes { border: 2px dashed #a3a3a3; padding: 6px 8px; min-height: 16mm; white-space: pre-line; }
     .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin-top: 6px; }
-    .checks span::before { content: ""; display: inline-block; width: 11px; height: 11px; border: 1.5px solid #0f172a; margin-right: 6px; vertical-align: -1px; }
-    .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; font-size: 8pt; color: #64748b; }
-    .sign div { border-top: 1px solid #0f172a; padding-top: 3px; }
-    .toolbar { position: sticky; top: 0; display: flex; gap: 8px; justify-content: center; padding: 10px; background: #0f172a; }
-    .toolbar a, .toolbar button { font: 500 13px system-ui, sans-serif; padding: 7px 14px; border-radius: 8px; border: 0; cursor: pointer; text-decoration: none; background: #334155; color: #fff; }
-    .toolbar .primary { background: #1d4ed8; }
+    .checks span::before { content: ""; display: inline-block; width: 11px; height: 11px; border: 1.5px solid #141414; margin-right: 6px; vertical-align: -1px; }
+    .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; font-size: 8pt; color: #737373; }
+    .sign div { border-top: 1px solid #141414; padding-top: 3px; }
+    .toolbar { position: sticky; top: 0; display: flex; gap: 8px; justify-content: center; padding: 10px; background: #141414; }
+    .toolbar a, .toolbar button { font: 500 13px system-ui, sans-serif; padding: 7px 14px; border-radius: 8px; border: 0; cursor: pointer; text-decoration: none; background: #3d3d3d; color: #fff; }
+    .toolbar .primary { background: #141414; }
     @media print { body { background: #fff; } .toolbar { display: none; } .sheet { margin: 0; width: auto; min-height: auto; padding: 0; box-shadow: none; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
 </head>

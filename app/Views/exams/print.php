@@ -22,17 +22,17 @@ $rxNo = 'RX-' . str_pad((string) $exam['id'], 6, '0', STR_PAD_LEFT);
 <title><?= e($rxNo . ' · ' . $exam['customer_name']) ?></title>
 <style>
     @page { size: <?= $a4 ? 'A4' : 'A5' ?> portrait; margin: <?= $a4 ? '16mm' : '9mm' ?>; }
-    :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --accent:#1d4ed8; --soft:#eff6ff; }
+    :root { --ink:#141414; --muted:#737373; --line:#e6e6e6; --accent:#141414; --soft:#f4f4f4; }
     * { box-sizing: border-box; }
     html, body { margin: 0; color: var(--ink); font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
-    body { background: #e2e8f0; font-size: <?= $a4 ? '11.5pt' : '9.5pt' ?>; }
+    body { background: #e6e6e6; font-size: <?= $a4 ? '11.5pt' : '9.5pt' ?>; }
     .sheet { background: #fff; width: <?= $a4 ? '210mm' : '148mm' ?>; min-height: <?= $a4 ? '297mm' : '210mm' ?>;
              margin: 16px auto; padding: <?= $a4 ? '16mm' : '9mm' ?>; box-shadow: 0 4px 24px rgba(15,23,42,.15);
              display: flex; flex-direction: column; }
-    .toolbar { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; justify-content: center; padding: 10px; background: #0f172a; }
-    .toolbar a, .toolbar button { font: 500 13px system-ui, sans-serif; padding: 7px 14px; border-radius: 8px; border: 0; cursor: pointer; text-decoration: none; background: #334155; color: #fff; }
+    .toolbar { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; justify-content: center; padding: 10px; background: #141414; }
+    .toolbar a, .toolbar button { font: 500 13px system-ui, sans-serif; padding: 7px 14px; border-radius: 8px; border: 0; cursor: pointer; text-decoration: none; background: #3d3d3d; color: #fff; }
     .toolbar .primary { background: var(--accent); }
-    .toolbar .on { outline: 2px solid #93c5fd; }
+    .toolbar .on { outline: 2px solid #bdbdbd; }
 
     header { display: flex; align-items: center; gap: 14px; padding-bottom: 10px; border-bottom: 3px solid var(--accent); }
     header img { height: <?= $a4 ? '64px' : '46px' ?>; width: auto; max-width: 120px; object-fit: contain; }
@@ -52,7 +52,7 @@ $rxNo = 'RX-' . str_pad((string) $exam['id'], 6, '0', STR_PAD_LEFT);
     table.rx { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 14px; font-variant-numeric: tabular-nums; }
     table.rx th, table.rx td { padding: <?= $a4 ? '9px 6px' : '6px 4px' ?>; text-align: center; }
     table.rx thead .eye th { font-size: .9em; color: #fff; background: var(--accent); }
-    table.rx thead .eye th.os { background: #047857; }
+    table.rx thead .eye th.os { background: #4b6a55; }
     table.rx thead .eye th:first-child { background: transparent; }
     table.rx thead .eye th.od { border-top-left-radius: 6px; }
     table.rx thead .eye th.os { border-top-right-radius: 6px; }
@@ -65,7 +65,7 @@ $rxNo = 'RX-' . str_pad((string) $exam['id'], 6, '0', STR_PAD_LEFT);
     .facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .88em; }
     .chip b { color: var(--accent); font-weight: 600; margin-right: 4px; }
-    .remarks { margin-top: 12px; border-left: 3px solid var(--accent); padding: 6px 10px; background: #f8fafc; white-space: pre-line; font-size: .92em; }
+    .remarks { margin-top: 12px; border-left: 3px solid var(--accent); padding: 6px 10px; background: #fafafa; white-space: pre-line; font-size: .92em; }
 
     .grow { flex: 1; }
     footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 18px; }

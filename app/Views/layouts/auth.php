@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-slate-100">
+<html lang="en" class="h-full bg-slate-50">
 <head>
     <?php include BASE_DIR . '/app/Views/partials/head.php'; ?>
 </head>

@@ -3,9 +3,9 @@
     <?php if ($logo): ?>
         <img src="<?= url('/media/logo/' . $logo) ?>" alt="" class="mx-auto h-16 w-auto">
     <?php else: ?>
-        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-lg font-bold text-white">OS</div>
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-950 text-lg font-bold tracking-tight text-white">OS</div>
     <?php endif; ?>
-    <h1 class="mt-4 text-2xl font-semibold text-slate-800"><?= e(setting('shop_name', 'Optical Shop')) ?></h1>
+    <h1 class="mt-4 text-2xl font-semibold tracking-tight text-slate-900"><?= e(setting('shop_name', 'Optical Shop')) ?></h1>
     <p class="mt-1 text-sm text-slate-500">Optical Shop Management System</p>
 </div>
 

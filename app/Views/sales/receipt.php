@@ -15,7 +15,7 @@ $isVoid = $s['status'] === 'void';
 <style>
     @page { size: 80mm auto; margin: 0; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #e2e8f0; font-family: "Segoe UI", Arial, sans-serif; color: #000; }
+    body { margin: 0; background: #e6e6e6; font-family: "Segoe UI", Arial, sans-serif; color: #000; }
     .paper { width: 80mm; margin: 12px auto; background: #fff; padding: 4mm 4mm 6mm; font-size: 11.5px; line-height: 1.35; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
     .c { text-align: center; } .r { text-align: right; } .b { font-weight: 700; }
     .logo { max-height: 18mm; max-width: 40mm; display: block; margin: 0 auto 2mm; filter: grayscale(1); }
@@ -31,9 +31,9 @@ $isVoid = $s['status'] === 'void';
     .bal { margin-top: 2mm; border: 2px solid #000; padding: 1.5mm 2mm; display: flex; justify-content: space-between; font-size: 15px; font-weight: 800; }
     .paidstamp { margin-top: 2mm; text-align: center; font-weight: 800; font-size: 14px; letter-spacing: .2em; border: 2px solid #000; padding: 1mm; }
     .void { text-align: center; font-size: 20px; font-weight: 900; letter-spacing: .3em; border: 3px double #000; padding: 1mm; margin-bottom: 2mm; }
-    .toolbar { position: sticky; top: 0; display: flex; gap: 8px; justify-content: center; padding: 10px; background: #0f172a; }
-    .toolbar a, .toolbar button { font: 500 13px system-ui, sans-serif; padding: 7px 14px; border-radius: 8px; border: 0; cursor: pointer; text-decoration: none; background: #334155; color: #fff; }
-    .toolbar .primary { background: #1d4ed8; }
+    .toolbar { position: sticky; top: 0; display: flex; gap: 8px; justify-content: center; padding: 10px; background: #141414; }
+    .toolbar a, .toolbar button { font: 500 13px system-ui, sans-serif; padding: 7px 14px; border-radius: 8px; border: 0; cursor: pointer; text-decoration: none; background: #3d3d3d; color: #fff; }
+    .toolbar .primary { background: #141414; }
     @media print {
         body { background: #fff; }
         .toolbar { display: none; }

@@ -1,35 +1,46 @@
 /* Reusable UI components (Tailwind @apply). Shared by the CDN fallback
-   and the CLI build (resources/css/app.css imports this file). */
-@layer components {
-  .card        { @apply bg-white rounded-xl border border-slate-200 shadow-sm; }
-  .card-body   { @apply p-5; }
-  .page-title  { @apply text-xl font-semibold text-slate-800; }
+   and the CLI build (resources/css/app.css imports this file).
+   Black & white design: neutrals carry the UI, muted tones only for status. */
+@layer base {
+  html         { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body         { @apply text-slate-800; font-feature-settings: 'cv11', 'ss01'; }
+  ::selection  { @apply bg-slate-900 text-white; }
+}
 
-  .btn         { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50; }
-  .btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700 focus:ring-brand-500; }
-  .btn-light   { @apply btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 focus:ring-slate-400; }
-  .btn-danger  { @apply btn bg-red-600 text-white hover:bg-red-700 focus:ring-red-500; }
+@layer components {
+  .card        { @apply bg-white rounded-xl border border-slate-200/80 shadow-sm; }
+  .card-body   { @apply p-5; }
+  .page-title  { @apply text-xl font-semibold tracking-tight text-slate-900; }
+
+  .btn         { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-slate-900 text-white hover:bg-black focus-visible:ring-slate-900; }
+  .btn-light   { @apply btn bg-white text-slate-800 border border-slate-300 hover:bg-slate-50 hover:border-slate-400 focus-visible:ring-slate-400; }
+  .btn-danger  { @apply btn bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500; }
   .btn-sm      { @apply px-3 py-1.5 text-xs; }
 
   .label       { @apply block text-sm font-medium text-slate-700 mb-1; }
-  .input       { @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30; }
-  .input-error { @apply border-red-400 focus:border-red-500 focus:ring-red-500/30; }
+  .input       { @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 transition-colors focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10; }
+  .input-error { @apply border-red-400 focus:border-red-500 focus:ring-red-500/20; }
   .field-error { @apply mt-1 text-xs text-red-600; }
   .hint        { @apply mt-1 text-xs text-slate-500; }
 
   .table       { @apply min-w-full divide-y divide-slate-200 text-sm; }
-  .table th    { @apply px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50; }
+  .table th    { @apply px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500 bg-slate-50; }
   .table td    { @apply px-4 py-3 text-slate-700 align-middle; }
-  .table tbody tr { @apply border-t border-slate-100 hover:bg-slate-50/60; }
+  .table tbody tr { @apply border-t border-slate-100 transition-colors hover:bg-slate-50; }
 
-  .badge         { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium; }
-  .badge-green   { @apply badge bg-emerald-100 text-emerald-700; }
-  .badge-yellow  { @apply badge bg-amber-100 text-amber-700; }
-  .badge-red     { @apply badge bg-red-100 text-red-700; }
-  .badge-blue    { @apply badge bg-blue-100 text-blue-700; }
-  .badge-purple  { @apply badge bg-violet-100 text-violet-700; }
-  .badge-gray    { @apply badge bg-slate-100 text-slate-600; }
+  .badge         { @apply inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset; }
+  .badge-green   { @apply badge bg-emerald-50 text-emerald-700 ring-emerald-200; }
+  .badge-yellow  { @apply badge bg-amber-50 text-amber-700 ring-amber-200; }
+  .badge-red     { @apply badge bg-red-50 text-red-700 ring-red-200; }
+  .badge-blue    { @apply badge bg-blue-50 text-blue-700 ring-blue-200; }
+  .badge-purple  { @apply badge bg-violet-50 text-violet-700 ring-violet-200; }
+  .badge-gray    { @apply badge bg-slate-100 text-slate-600 ring-slate-200; }
 
-  .nav-link        { @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/10 hover:text-white; }
-  .nav-link-active { @apply bg-white/15 text-white font-medium; }
+  .nav-group       { @apply px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500; }
+  .nav-link        { @apply flex h-10 items-center gap-3 rounded-lg px-3 text-[14px] text-slate-300 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white; }
+  .nav-icon        { @apply h-5 w-5 shrink-0 text-slate-500 transition-colors duration-150; }
+  .nav-link:hover .nav-icon { @apply text-slate-200; }
+  .nav-link-active { @apply bg-white font-medium text-slate-950 shadow-sm hover:bg-white hover:text-slate-950; }
+  .nav-link-active .nav-icon, .nav-link-active:hover .nav-icon { @apply text-slate-950; }
 }

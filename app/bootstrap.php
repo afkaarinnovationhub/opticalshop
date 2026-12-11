@@ -42,16 +42,16 @@ set_exception_handler(function (Throwable $e): void {
             http_response_code(503);
             header('Retry-After: 30');
         }
-        $detail = config('app.debug') ? '<p style="margin-top:1rem;font:12px monospace;color:#64748b">' . e($e->getMessage()) . '</p>' : '';
+        $detail = config('app.debug') ? '<p style="margin-top:1rem;font:12px monospace;color:#737373">' . e($e->getMessage()) . '</p>' : '';
         echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             . '<title>Database unavailable</title></head>'
-            . '<body style="font-family:system-ui,sans-serif;background:#f1f5f9;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center">'
-            . '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:2rem;max-width:30rem;text-align:center">'
-            . '<h1 style="font-size:1.25rem;color:#1e293b;margin:0 0 .5rem">Cannot reach the database</h1>'
-            . '<p style="color:#475569;margin:0">The MySQL server is not running or not accepting connections. '
+            . '<body style="font-family:system-ui,sans-serif;background:#f4f4f4;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center">'
+            . '<div style="background:#fff;border:1px solid #e6e6e6;border-radius:12px;padding:2rem;max-width:30rem;text-align:center">'
+            . '<h1 style="font-size:1.25rem;color:#141414;margin:0 0 .5rem">Cannot reach the database</h1>'
+            . '<p style="color:#525252;margin:0">The MySQL server is not running or not accepting connections. '
             . 'Start MySQL (e.g. in the XAMPP Control Panel) and then reload this page.</p>'
             . $detail
-            . '<a href="" style="display:inline-block;margin-top:1.25rem;background:#1d4ed8;color:#fff;padding:.5rem 1rem;border-radius:8px;text-decoration:none">Reload</a>'
+            . '<a href="" style="display:inline-block;margin-top:1.25rem;background:#141414;color:#fff;padding:.5rem 1rem;border-radius:8px;text-decoration:none">Reload</a>'
             . '</div></body></html>';
         return;
     }

@@ -1,7 +1,7 @@
 <?php
 /**
  * Role-based sidebar. Each item declares the permission it needs (same keys
- * the router enforces). Items with 'soon' belong to a later phase.
+ * the router enforces).
  */
 $icons = [
     'home'     => 'M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10',
@@ -60,30 +60,34 @@ $groups = [
         ['Audit Log',      '/audit',         'audit.view',       'list'],
     ],
 ];
+
+// Every section stays open: nothing is hidden behind a click. A long menu
+// (Admin) scrolls smoothly inside the sidebar; the page itself never moves.
+$navGroups = [];
+foreach ($groups as $group => $items) {
+    $visible = array_values(array_filter($items, fn ($i) => can($i[2])));
+    if ($visible) {
+        $navGroups[$group] = $visible;
+    }
+}
 ?>
-<nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-    <?php foreach ($groups as $group => $items):
-        $visible = array_filter($items, fn ($i) => can($i[2]));
-        if (!$visible) continue; ?>
-        <div>
-            <div class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500"><?= e($group) ?></div>
-            <div class="space-y-0.5">
+<nav class="nav-scroll flex-1 overflow-y-auto overscroll-contain px-4 py-6" aria-label="Main navigation"
+     x-init="$el.querySelector('.nav-link-active')?.scrollIntoView({ block: 'center' })">
+    <?php $first = true; foreach ($navGroups as $group => $visible): ?>
+        <section class="<?= $first ? '' : 'mt-6 border-t border-white/[0.06] pt-6' ?>">
+            <h3 class="nav-group"><?= e($group) ?></h3>
+            <ul class="mt-2 space-y-1">
                 <?php foreach ($visible as $item):
                     [$label, $path, , $icon] = $item;
-                    $soon = ($item[4] ?? null) === 'soon';
-                    $svg = '<svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="' . $icons[$icon] . '"/></svg>';
-                    if ($soon): ?>
-                        <span class="nav-link opacity-40 cursor-not-allowed" title="Coming in a later phase">
-                            <?= $svg ?><span class="flex-1"><?= e($label) ?></span>
-                            <span class="text-[10px] uppercase tracking-wide">Soon</span>
-                        </span>
-                    <?php else: ?>
-                        <a href="<?= url($path) ?>" class="nav-link <?= is_active_path($path) ? 'nav-link-active' : '' ?>">
-                            <?= $svg ?><span><?= e($label) ?></span>
+                    $isActive = is_active_path($path); ?>
+                    <li>
+                        <a href="<?= url($path) ?>" class="nav-link <?= $isActive ? 'nav-link-active' : '' ?>"<?= $isActive ? ' aria-current="page"' : '' ?>>
+                            <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="<?= $icons[$icon] ?>"/></svg>
+                            <span class="truncate"><?= e($label) ?></span>
                         </a>
-                    <?php endif; ?>
+                    </li>
                 <?php endforeach; ?>
-            </div>
-        </div>
-    <?php endforeach; ?>
+            </ul>
+        </section>
+    <?php $first = false; endforeach; ?>
 </nav>
