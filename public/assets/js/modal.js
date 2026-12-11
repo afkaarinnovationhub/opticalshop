@@ -14,6 +14,9 @@
   const base = (document.querySelector('meta[name="app-base"]') || {}).content || '';
   const STAY = [base + '/customers', base + '/exams', base + '/suppliers']; // sections that open inside the modal
   let root, panel, body, titleEl, subEl, dirty = false, busy = false;
+  // Opened from a [data-modal-pick] link: a record created inside is handed back to the page
+  // (window event "modal-created") instead of navigating away.
+  let pick = false;
   // Panel widths a page can ask for with data-modal-size on any element.
   const SIZES = { sm: 'max-w-md', md: 'max-w-2xl', lg: 'max-w-3xl', xl: 'max-w-5xl' };
 
@@ -93,9 +96,20 @@
     }
     body.style.opacity = '0.5';
     try {
-      const res = await fetch(url, Object.assign({ headers: { 'X-Modal': '1' }, credentials: 'same-origin' }, opts || {}));
+      const headers = { 'X-Modal': '1' };
+      if (pick) headers['X-Modal-Pick'] = '1';
+      const res = await fetch(url, Object.assign({ headers: headers, credentials: 'same-origin' }, opts || {}));
       const finalUrl = new URL(res.url);
       // Server says "this belongs on a full page" (e.g. customer profile after saving).
+      const created = res.headers.get('X-Modal-Created');
+      if (created) {
+        const detail = JSON.parse(decodeURIComponent(created));
+        busy = false;
+        dirty = false;
+        close();
+        window.dispatchEvent(new CustomEvent('modal-created', { detail: detail }));
+        return;
+      }
       const nav = res.headers.get('X-Modal-Navigate');
       if (nav) { dirty = false; location.href = nav; return; }
       // A payment was saved: show its receipt in the same popup (page behind refreshes on close).
@@ -227,6 +241,7 @@
     if (!root) return;
     root.classList.add('hidden');
     document.documentElement.classList.remove('overflow-hidden');
+    pick = false;
     body.innerHTML = '';
     if (dirty || forceReload) { dirty = false; location.reload(); }
   }
@@ -246,6 +261,7 @@
     const a = e.target.closest('a[data-modal]');
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
+    pick = a.hasAttribute('data-modal-pick');
     load(a.href);
   });
 })();

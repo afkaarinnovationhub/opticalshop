@@ -72,8 +72,24 @@ final class ProductController extends Controller
         AuditLog::log('product.create', 'product', $id, [
             'name' => $data['name'], 'cost_price' => $data['cost_price'], 'sale_price' => $data['sale_price'], 'opening_stock' => $opening,
         ]);
-        flash('success', 'Product created.');
-        redirect(input('save_new') ? '/products/create?category=' . $data['category_id'] : '/products/' . $id);
+        // "+ New product" on Receive goods: give the new product straight back to that page.
+        modal_created([
+            'type' => 'product', 'id' => $id, 'sku' => Product::find($id)['sku'], 'name' => $data['name'],
+            'cost_price' => (float) $data['cost_price'], 'sale_price' => (float) $data['sale_price'],
+            'quantity' => Auth::branchId() ? Stock::quantity((int) Auth::branchId(), $id) : 0,
+            'track_stock' => (bool) $data['track_stock'],
+        ]);
+        flash('success', 'Product "' . $data['name'] . '" created.');
+        if (input('save_new')) {
+            redirect('/products/create?category=' . $data['category_id']);
+        }
+        if (is_modal_request()) {
+            // Popup on the products list: close it and refresh the list.
+            header('X-Modal-Navigate: ' . url('/products'));
+            echo '<div data-modal-fragment></div>';
+            exit;
+        }
+        redirect('/products/' . $id);
     }
 
     public function edit(int $id): void
@@ -149,7 +165,7 @@ final class ProductController extends Controller
 
     private function validated(?int $id): array
     {
-        $fallback = $id ? "/products/$id/edit" : '/products/create';
+        $fallback = $id ? "/products/$id/edit" : (input('pick') ? '/products/create?pick=1' : '/products/create');
         $v = Validator::make($_POST, [
             'name'          => 'required|max:150',
             'category_id'   => 'required|integer',

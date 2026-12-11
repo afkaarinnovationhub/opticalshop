@@ -11,21 +11,23 @@ foreach ($categories as $c) {
     $catMeta[(int) $c['id']] = ['lens' => (bool) $c['is_lens'], 'track' => (bool) $c['track_stock']];
 }
 $selectedCat = (int) old('category_id', $categoryId ?: ($categories[0]['id'] ?? 0));
+$pick = (bool) input('pick'); // opened from "+ New product" on Receive goods: no opening stock there
 $track = $isEdit ? (bool) $v('track_stock', 1) : (bool) old('track_stock', $catMeta[$selectedCat]['track'] ?? true);
 ?>
-<div class="mb-6">
+<div class="mb-6" data-modal-head>
     <a href="<?= $isEdit ? url('/products/' . (int) $product['id']) : url('/products') ?>" class="back-link text-sm text-slate-500 hover:text-slate-700">&larr; <?= $isEdit ? e($product['name']) : 'Products' ?></a>
     <h1 class="page-title mt-1"><?= $isEdit ? 'Edit product <span class="font-mono text-base text-slate-400">' . e($product['sku']) . '</span>' : 'New product' ?></h1>
+    <p class="mt-1 text-sm text-slate-500" data-modal-sub><?= $isEdit ? 'Update the product details and prices.' : ($pick ? 'Create the product, then enter the quantity received.' : 'Add a product to the catalogue. Fields marked * are required.') ?></p>
 </div>
 
-<form method="post" action="<?= $action ?>" class="card max-w-4xl" data-enter-next
+<form method="post" action="<?= $action ?><?= $pick ? '?pick=1' : '' ?>" class="card max-w-4xl" data-enter-next data-modal-plain data-modal-size="xl"
       x-data='{ cat: <?= $selectedCat ?>, meta: <?= e(json_encode($catMeta)) ?>, track: <?= $track ? 'true' : 'false' ?>, isEdit: <?= $isEdit ? 'true' : 'false' ?> }'
       x-init="$watch('cat', c => { if (!isEdit && meta[c]) track = meta[c].track })">
     <?= csrf_field() ?>
     <div class="card-body grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <div class="sm:col-span-2">
             <label class="label" for="name">Product name *</label>
-            <input class="<?= input_class('name') ?>" id="name" name="name" value="<?= e($v('name')) ?>" required maxlength="150" autofocus placeholder="e.g. Ray-Ban RB5154 Clubmaster">
+            <input class="<?= input_class('name') ?>" id="name" name="name" value="<?= e($v('name', $isEdit ? '' : (string) input('name', ''))) ?>" required maxlength="150" autofocus placeholder="e.g. Ray-Ban RB5154 Clubmaster">
             <?= field_error('name') ?>
         </div>
         <div class="sm:col-span-2">
@@ -70,7 +72,7 @@ $track = $isEdit ? (bool) $v('track_stock', 1) : (bool) old('track_stock', $catM
             <?= field_error('barcode') ?>
         </div>
 
-        <?php if (!$isEdit): ?>
+        <?php if (!$isEdit && !$pick): ?>
             <div x-show="track">
                 <label class="label" for="opening_stock">Opening stock</label>
                 <input class="<?= input_class('opening_stock') ?>" id="opening_stock" name="opening_stock" type="number" min="0" value="<?= e(old('opening_stock', '0')) ?>">
@@ -79,14 +81,14 @@ $track = $isEdit ? (bool) $v('track_stock', 1) : (bool) old('track_stock', $catM
             </div>
         <?php endif; ?>
 
-        <div class="flex flex-col justify-end gap-2 pb-2 text-sm text-slate-700 <?= $isEdit ? 'lg:col-span-2' : '' ?>">
+        <div class="flex flex-col justify-end gap-2 pb-2 text-sm text-slate-700 <?= ($isEdit || $pick) ? 'lg:col-span-2' : '' ?>">
             <label class="inline-flex items-center gap-2"><input type="checkbox" name="track_stock" value="1" class="h-4 w-4 rounded border-slate-300" x-model="track"> Track stock</label>
             <label class="inline-flex items-center gap-2"><input type="checkbox" name="active" value="1" class="h-4 w-4 rounded border-slate-300" <?= $v('active', 1) ? 'checked' : '' ?>> Active (can be sold)</label>
         </div>
 
         <!-- Lens attributes (only for lens categories) -->
-        <fieldset class="rounded-xl border border-brand-100 bg-brand-50/40 p-4 sm:col-span-2 lg:col-span-4" x-show="meta[cat] && meta[cat].lens" x-cloak>
-            <legend class="px-1 text-sm font-semibold text-brand-700">Lens details</legend>
+        <fieldset class="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2 lg:col-span-4" x-show="meta[cat] && meta[cat].lens" x-cloak>
+            <legend class="px-1 text-sm font-semibold text-slate-700">Lens details</legend>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                     <label class="label" for="lens_type">Lens type</label>
@@ -121,9 +123,9 @@ $track = $isEdit ? (bool) $v('track_stock', 1) : (bool) old('track_stock', $catM
             <textarea class="<?= input_class('description') ?>" id="description" name="description" rows="2" maxlength="2000"><?= e($v('description')) ?></textarea>
         </div>
     </div>
-    <div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-5 py-4">
-        <button class="btn-primary order-last"><?= $isEdit ? 'Save changes' : 'Create product' ?></button>
-        <a href="<?= $isEdit ? url('/products/' . (int) $product['id']) : url('/products') ?>" class="btn-light">Cancel</a>
-        <?php if (!$isEdit): ?><button class="btn-light" name="save_new" value="1">Create &amp; add another</button><?php endif; ?>
+    <div class="form-footer flex flex-wrap justify-end gap-2 border-t border-slate-200 px-5 py-4">
+        <button class="btn-primary order-last"><?= $isEdit ? 'Save changes' : ($pick ? 'Create & add to list' : 'Create product') ?></button>
+        <a href="<?= $isEdit ? url('/products/' . (int) $product['id']) : url('/products') ?>" class="btn-light" data-modal-close>Cancel</a>
+        <?php if (!$isEdit && !$pick): ?><button class="btn-light" name="save_new" value="1">Create &amp; add another</button><?php endif; ?>
     </div>
 </form>

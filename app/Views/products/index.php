@@ -9,7 +9,7 @@ $showCost = can('products.manage');
     </div>
     <div class="flex flex-wrap gap-2">
         <?php if (can('stock.in')): ?><a href="<?= url('/stock/in') ?>" class="btn-light">Receive stock</a><?php endif; ?>
-        <?php if (can('products.manage')): ?><a href="<?= url('/products/create') ?>" class="btn-primary">+ New product</a><?php endif; ?>
+        <?php if (can('products.manage')): ?><a href="<?= url('/products/create') ?>" data-modal class="btn-primary">+ New product</a><?php endif; ?>
     </div>
 </div>
 

@@ -50,6 +50,8 @@ final class SupplierController extends Controller
                 redirect('/suppliers/' . $id);
             }
         }
+        // "+ New" supplier on Receive goods: select the new supplier there, stay on the page.
+        modal_created(['type' => 'supplier', 'id' => $id, 'name' => $data['name']]);
         flash('success', 'Supplier "' . $data['name'] . '" added.');
         redirect('/suppliers/' . $id);
     }

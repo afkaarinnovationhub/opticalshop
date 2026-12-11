@@ -65,6 +65,20 @@ function is_modal_request(): bool
     return ($_SERVER['HTTP_X_MODAL'] ?? '') === '1';
 }
 
+/**
+ * A record was created in a popup opened with [data-modal-pick] (e.g. "+ New product"
+ * on Receive goods): hand it back to the page as JSON and stop. No-op otherwise.
+ */
+function modal_created(array $payload): void
+{
+    if (($_SERVER['HTTP_X_MODAL_PICK'] ?? '') !== '1') {
+        return;
+    }
+    header('X-Modal-Created: ' . rawurlencode((string) json_encode($payload)));
+    echo '<div data-modal-fragment></div>';
+    exit;
+}
+
 function back(string $fallback = '/'): void
 {
     // Inside the modal the referer is the page behind it, so always use the explicit fallback.

@@ -4,18 +4,27 @@ use App\Models\Branch;
 $branch = Branch::find((int) Auth::branchId());
 ?>
 <script src="<?= asset('assets/js/product-picker.js') ?>"></script>
+<div class="mx-auto max-w-5xl">
 <div class="mb-6">
     <a href="<?= url('/products') ?>" class="back-link text-sm text-slate-500 hover:text-slate-700">&larr; Products</a>
     <h1 class="page-title mt-1">Receive goods</h1>
     <p class="text-sm text-slate-500">Goods arriving at <b><?= e($branch['name']) ?></b>. Choose the supplier to record their invoice and what you owe them.</p>
 </div>
 
-<form method="post" action="<?= url('/stock/in') ?>" class="card max-w-5xl"
+<form method="post" action="<?= url('/stock/in') ?>" class="card"
       x-data='{ sup: "<?= (int) $supplierId ?: '' ?>", disc: 0, payAmt: "",
                sub() { return this.lines.reduce((s, l) => s + (+l.qty || 0) * (+l.cost || 0), 0); },
                total() { return Math.max(0, this.sub() - (+this.disc || 0)); },
                owe() { return Math.max(0, this.total() - (+this.payAmt || 0)); },
                lines: <?= e(json_encode($preselected ? [$preselected + ['qty' => 1, 'cost' => $preselected['cost_price']]] : [])) ?>,
+               created(r) {
+                   if (r.type === "product") { this.add(r); return; }
+                   if (r.type === "supplier") {
+                       const sel = document.getElementById("supplier_id");
+                       if (![...sel.options].some(o => o.value == r.id)) sel.add(new Option(r.name, r.id));
+                       this.$nextTick(() => { this.sup = String(r.id); sel.value = String(r.id); });
+                   }
+               },
                add(p) {
                    if (!p.track_stock) { alert(p.name + " is a service - stock is not tracked."); return; }
                    const found = this.lines.find(l => l.id === p.id);
@@ -24,17 +33,23 @@ $branch = Branch::find((int) Auth::branchId());
                    this.$nextTick(() => { const q = document.querySelectorAll("[data-qty]"); q[q.length - 1]?.select(); });
                } }'
       @product-picked="add($event.detail)"
+      @modal-created.window="created($event.detail)"
       data-confirm="Save and receive these items into stock?">
     <?= csrf_field() ?>
     <div class="card-body space-y-4">
-        <?php include BASE_DIR . '/app/Views/partials/product_picker.php'; ?>
+        <div class="flex gap-2">
+            <div class="flex-1"><?php $pickerCreate = true; include BASE_DIR . '/app/Views/partials/product_picker.php'; ?></div>
+            <?php if (can('products.manage')): ?>
+                <a href="<?= url('/products/create', ['pick' => 1]) ?>" data-modal data-modal-pick class="btn-light whitespace-nowrap" title="Create a product that is not in the list yet">+ New product</a>
+            <?php endif; ?>
+        </div>
 
         <div class="overflow-x-auto rounded-lg border border-slate-200">
             <table class="table">
                 <thead><tr><th>Product</th><th class="text-right">Current</th><th class="w-32">Qty received</th><th class="w-36">Unit cost</th><th class="text-right">Line cost</th><th></th></tr></thead>
                 <tbody>
                 <template x-if="!lines.length">
-                    <tr><td colspan="6" class="py-8 text-center text-slate-400">Search above and press Enter to add products.</td></tr>
+                    <tr><td colspan="6" class="py-10 text-center text-slate-400">Search above and press Enter to add products, or click <b class="font-medium text-slate-600">+ New product</b> for one that is not in the list yet.</td></tr>
                 </template>
                 <template x-for="(l, i) in lines" :key="l.id">
                     <tr>
@@ -76,7 +91,7 @@ $branch = Branch::find((int) Auth::branchId());
                                 <option value="<?= (int) $id ?>"><?= e($name) ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <a href="<?= url('/suppliers/create') ?>" data-modal class="btn-light whitespace-nowrap" title="Add a supplier">+ New</a>
+                        <a href="<?= url('/suppliers/create') ?>" data-modal data-modal-pick class="btn-light whitespace-nowrap" title="Add a supplier">+ New supplier</a>
                     </div>
                     <p class="hint" x-show="!sup">Without a supplier, stock is added but no invoice or debt is recorded.</p>
                 </div>
@@ -101,7 +116,7 @@ $branch = Branch::find((int) Auth::branchId());
                             </div>
                             <div class="mt-2 flex justify-between text-sm"><span class="text-slate-500">We will owe</span>
                                 <b class="tabular-nums" :class="owe() > 0 ? 'text-red-600' : 'text-emerald-600'" x-text="'$' + owe().toFixed(2)"></b></div>
-                            <button type="button" class="mt-1 text-xs text-brand-600 hover:underline" @click="payAmt = total().toFixed(2)">Paid in full</button>
+                            <button type="button" class="mt-1 text-xs font-medium text-slate-600 hover:text-slate-900 hover:underline" @click="payAmt = total().toFixed(2)">Paid in full</button>
                         </div>
                     </div>
                 </template>
@@ -119,3 +134,4 @@ $branch = Branch::find((int) Auth::branchId());
         <button class="btn-primary" :disabled="!lines.length" x-text="sup ? 'Save purchase invoice & receive stock' : 'Receive stock'">Receive stock</button>
     </div>
 </form>
+</div>
