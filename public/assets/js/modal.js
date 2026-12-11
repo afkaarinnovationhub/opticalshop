@@ -98,6 +98,9 @@
       // Server says "this belongs on a full page" (e.g. customer profile after saving).
       const nav = res.headers.get('X-Modal-Navigate');
       if (nav) { dirty = false; location.href = nav; return; }
+      // A payment was saved: show its receipt in the same popup (page behind refreshes on close).
+      const rec = res.headers.get('X-Modal-Receipt');
+      if (rec) { dirty = true; busy = false; receipt(parseInt(rec, 10), { autoprint: true, title: decodeURIComponent(res.headers.get('X-Modal-Title') || '') }); return; }
       const html = await res.text();
       if (opts && opts.method === 'POST' && res.ok) dirty = true;
 
@@ -155,6 +158,60 @@
     panel.classList.toggle('bg-slate-50', !plain);
   }
 
+  /**
+   * Show a sale's receipt inside the popup (no page change, no id in the address bar).
+   * opts: autoprint (print right away), title, newSale (close button reads "New sale"), format ('a4').
+   */
+  function receipt(id, opts) {
+    opts = opts || {};
+    if (!root) build();
+    root.classList.remove('hidden');
+    document.documentElement.classList.add('overflow-hidden');
+    const src = function (fmt, auto) {
+      return base + '/sales/' + id + '/receipt?embed=1' + (fmt === 'a4' ? '&format=a4' : '') + (auto ? '&autoprint=1' : '');
+    };
+    titleEl.textContent = opts.title || 'Receipt';
+    subEl.textContent = 'Print it for the customer, or switch to an A4 invoice.';
+    subEl.classList.remove('hidden');
+    panel.classList.add('bg-white');
+    panel.classList.remove('bg-slate-50');
+    const tab = 'rounded-md px-3 py-1.5 text-xs font-medium transition-colors';
+    body.innerHTML =
+      '<div class="-m-6">' +
+      '  <div class="bg-slate-100 p-4 sm:p-5"><iframe title="Receipt" class="block w-full rounded-lg border border-slate-200 bg-white" style="height:min(68vh,760px)"></iframe></div>' +
+      '  <div class="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-white px-6 py-4">' +
+      '    <div class="inline-flex rounded-lg bg-slate-100 p-1" role="tablist">' +
+      '      <button type="button" class="' + tab + '" data-fmt="">80mm receipt</button>' +
+      '      <button type="button" class="' + tab + '" data-fmt="a4">A4 invoice</button>' +
+      '    </div>' +
+      '    <div class="flex gap-2">' +
+      '      <button type="button" class="btn-light" data-modal-close>' + (opts.newSale ? 'New sale' : 'Close') + '</button>' +
+      '      <button type="button" class="btn-primary" data-print>' +
+      '        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-2M7 14h10v7H7z"/></svg>Print</button>' +
+      '    </div>' +
+      '  </div>' +
+      '</div>';
+    const frame = body.querySelector('iframe');
+    const show = function (fmt, auto) {
+      frame.src = src(fmt, auto);
+      Object.values(SIZES).forEach(c => panel.classList.remove(c));
+      panel.classList.add(fmt === 'a4' ? SIZES.xl : SIZES.md);
+      body.querySelectorAll('[data-fmt]').forEach(function (b) {
+        const on = b.dataset.fmt === fmt;
+        b.classList.toggle('bg-white', on); b.classList.toggle('text-slate-900', on); b.classList.toggle('shadow-sm', on);
+        b.classList.toggle('text-slate-500', !on);
+      });
+    };
+    body.querySelectorAll('[data-fmt]').forEach(function (b) {
+      b.addEventListener('click', function () { show(b.dataset.fmt, false); });
+    });
+    body.querySelector('[data-print]').addEventListener('click', function () {
+      try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (_) { window.open(frame.src, '_blank'); }
+    });
+    show(opts.format === 'a4' ? 'a4' : '', !!opts.autoprint);
+    setTimeout(function () { const p = body.querySelector('[data-print]'); p && p.focus(); }, 30);
+  }
+
   /** Scripts inserted with innerHTML don't run; re-create them so they do. */
   function runScripts(el) {
     el.querySelectorAll('script').forEach(function (old) {
@@ -174,9 +231,16 @@
     if (dirty || forceReload) { dirty = false; location.reload(); }
   }
 
-  window.Modal = { open: load, close: close };
+  window.Modal = { open: load, close: close, receipt: receipt };
 
   document.addEventListener('DOMContentLoaded', build);
+  // <a href="…/receipt" data-receipt="ID" [data-format="a4"]> shows the receipt in the popup.
+  document.addEventListener('click', function (e) {
+    const a = e.target.closest('a[data-receipt]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    receipt(parseInt(a.dataset.receipt, 10), { format: a.dataset.format || '', title: a.dataset.title || 'Receipt' });
+  });
   // Any link marked data-modal opens in the modal (works for links added later too).
   document.addEventListener('click', function (e) {
     const a = e.target.closest('a[data-modal]');

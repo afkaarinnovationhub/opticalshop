@@ -1,4 +1,7 @@
-<?php /** Screen-only toolbar shared by both receipt formats. */ ?>
+<?php /** Screen-only toolbar shared by both receipt formats (hidden inside the app popup: $embed). */ ?>
+<?php if (!empty($embed)): ?>
+<style>body { background: #fff !important; } .toolbar { display: none !important; }</style>
+<?php else: ?>
 <div class="toolbar">
     <button class="primary" onclick="window.print()">Print</button>
     <?php if (input('format') === 'a4'): ?>
@@ -9,6 +12,7 @@
     <a href="<?= url('/sales/' . (int) $sale['id']) ?>">View sale</a>
     <?php if (can('pos.use')): ?><a href="<?= url('/pos') ?>" class="<?= $fromPos ? 'primary' : '' ?>" id="new-sale">New sale</a><?php endif; ?>
 </div>
+<?php endif; ?>
 <?php if ($auto): ?>
 <script>
     window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 250); });

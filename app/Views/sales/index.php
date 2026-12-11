@@ -50,7 +50,7 @@ use App\Models\Sale;
                 <td class="text-right font-medium tabular-nums <?= $s['balance'] > 0 && $s['status'] !== 'void' ? 'text-red-600' : '' ?>"><?= money($s['balance']) ?></td>
                 <td><span class="<?= Sale::BADGES[$s['status']] ?>"><?= Sale::STATUSES[$s['status']] ?></span></td>
                 <td class="whitespace-nowrap text-right">
-                    <a class="btn-light btn-sm" href="<?= url('/sales/' . (int) $s['id'] . '/receipt') ?>" target="_blank">Receipt</a>
+                    <a class="btn-light btn-sm" href="<?= url('/sales/' . (int) $s['id'] . '/receipt') ?>" target="_blank" data-receipt="<?= (int) $s['id'] ?>" data-title="Receipt · <?= e($s['invoice_no']) ?>">Receipt</a>
                 </td>
             </tr>
         <?php endforeach; ?>

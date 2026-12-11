@@ -127,6 +127,7 @@ $router->get('/sales/{id}/receipt',      [SaleController::class, 'receipt'], 'po
 $router->post('/sales/{id}/void',        [SaleController::class, 'void'],    'sales.void');
 
 $router->get('/payments',                [PaymentController::class, 'index'], 'payments.receive');
+$router->get('/payments/{id}',           [PaymentController::class, 'receive'], 'payments.receive');
 $router->post('/payments/{id}',          [PaymentController::class, 'store'], 'payments.receive');
 
 // Job orders (Phase 4)

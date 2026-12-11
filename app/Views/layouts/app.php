@@ -99,6 +99,9 @@ $shopLogo = setting('shop_logo');
         </main>
     </div>
 </div>
+<?php if ($receipt = App\Core\Session::getFlash('receipt')): ?>
+<script>window.addEventListener('load', function () { Modal.receipt(<?= (int) $receipt['id'] ?>, <?= json_encode(['title' => $receipt['title'] ?? 'Receipt', 'autoprint' => !empty($receipt['autoprint']), 'newSale' => !empty($receipt['newSale'])], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>); });</script>
+<?php endif; ?>
 <style>[x-cloak]{display:none!important}.nav-scroll{scroll-behavior:smooth;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 20px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 20px,#000 calc(100% - 28px),transparent 100%);scrollbar-width:thin;scrollbar-color:transparent transparent;transition:scrollbar-color .3s}.nav-scroll:hover{scrollbar-color:rgba(255,255,255,.18) transparent}.nav-scroll::-webkit-scrollbar{width:6px}.nav-scroll::-webkit-scrollbar-track{background:transparent}.nav-scroll::-webkit-scrollbar-thumb{background:transparent;border-radius:9999px}.nav-scroll:hover::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18)}@media (prefers-reduced-motion:reduce){.nav-scroll{scroll-behavior:auto}}</style>
 </body>
 </html>

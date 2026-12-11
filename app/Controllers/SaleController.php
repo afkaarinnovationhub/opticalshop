@@ -59,6 +59,7 @@ final class SaleController extends Controller
             'footer'   => $branch['receipt_footer'] ?: Setting::get('receipt_footer', ''),
             'auto'     => (bool) input('autoprint'),
             'fromPos'  => input('from') === 'pos',
+            'embed'    => (bool) input('embed'), // shown inside the app popup: no toolbar
         ];
         $this->view(input('format') === 'a4' ? 'sales/invoice_a4' : 'sales/receipt', $data, null);
     }

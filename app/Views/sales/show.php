@@ -11,8 +11,8 @@ $isVoid = $s['status'] === 'void';
         <p class="text-sm text-slate-500"><?= e(format_datetime($s['created_at'])) ?> · <?= e($s['branch_name']) ?> · Cashier: <?= e($s['cashier_name'] ?? '—') ?></p>
     </div>
     <div class="flex flex-wrap gap-2">
-        <a href="<?= url('/sales/' . (int) $s['id'] . '/receipt') ?>" target="_blank" class="btn-primary">Print receipt (80mm)</a>
-        <a href="<?= url('/sales/' . (int) $s['id'] . '/receipt', ['format' => 'a4']) ?>" target="_blank" class="btn-light">A4 invoice</a>
+        <a href="<?= url('/sales/' . (int) $s['id'] . '/receipt') ?>" target="_blank" data-receipt="<?= (int) $s['id'] ?>" data-title="Receipt · <?= e($s['invoice_no']) ?>" class="btn-primary">Print receipt (80mm)</a>
+        <a href="<?= url('/sales/' . (int) $s['id'] . '/receipt', ['format' => 'a4']) ?>" target="_blank" data-receipt="<?= (int) $s['id'] ?>" data-format="a4" data-title="Invoice · <?= e($s['invoice_no']) ?>" class="btn-light">A4 invoice</a>
     </div>
 </div>
 

@@ -47,7 +47,8 @@ final class ExamController extends Controller
         if (!$customerId) {
             // Step 1: pick the customer.
             $q = (string) input('q', '');
-            [$customers] = $q !== '' ? Customer::search($q, 15) : [[]];
+            // No search yet: show the most recently registered customers to pick from.
+            [$customers] = Customer::search($q, $q !== '' ? 15 : 8);
             $this->view('exams/pick_customer', ['title' => 'New exam', 'customers' => $customers, 'q' => $q]);
             return;
         }

@@ -67,8 +67,11 @@ final class PosController extends Controller
             redirect('/pos');
             return;
         }
-        flash('success', 'Sale completed.');
-        redirect('/sales/' . $saleId . '/receipt?autoprint=1&from=pos');
+        // Stay on the POS: the receipt opens in a popup and prints (no page change).
+        $sale = \App\Models\Sale::find($saleId);
+        flash('success', 'Sale ' . $sale['invoice_no'] . ' completed.');
+        \App\Core\Session::flash('receipt', ['id' => $saleId, 'title' => 'Receipt · ' . $sale['invoice_no'], 'autoprint' => true, 'newSale' => true]);
+        redirect('/pos');
     }
 
     /** JSON: customer's prescriptions + unbilled exam fees, for the POS side panel. */

@@ -92,6 +92,39 @@ final class Sale
         );
     }
 
+    /**
+     * Everyone who still owes money: open invoices (balance > 0), oldest first,
+     * optionally filtered by invoice no / customer name / phone / code.
+     * Returns [rows, summary] where summary = invoices, customers, balance.
+     */
+    public static function openInvoices(?int $branchId, string $q = ''): array
+    {
+        $where = ["s.status IN ('partial','unpaid')", 's.balance > 0'];
+        $p = [];
+        if ($branchId) {
+            $where[] = 's.branch_id = ?';
+            $p[] = $branchId;
+        }
+        $q = trim($q);
+        if ($q !== '') {
+            $phone = normalize_phone($q) ?? $q;
+            $where[] = '(s.invoice_no LIKE ? OR c.phone LIKE ? OR c.phone2 LIKE ? OR c.full_name LIKE ? OR c.customer_code = ?)';
+            array_push($p, '%' . $q . '%', '%' . $phone . '%', '%' . $phone . '%', '%' . $q . '%', strtoupper($q));
+        }
+        $w = implode(' AND ', $where);
+        $summary = DB::fetch(
+            "SELECT COUNT(*) AS invoices, COUNT(DISTINCT s.customer_id) AS customers, COALESCE(SUM(s.balance), 0) AS balance
+             FROM sales s LEFT JOIN customers c ON c.id = s.customer_id WHERE $w",
+            $p
+        );
+        $rows = DB::fetchAll(
+            str_replace('FROM sales s', ', DATEDIFF(CURDATE(), DATE(s.created_at)) AS days_open FROM sales s', self::SELECT)
+            . " WHERE $w ORDER BY s.created_at, s.id LIMIT 300",
+            $p
+        );
+        return [$rows, $summary];
+    }
+
     /** Open balances this customer has at OTHER branches (shown as information only). */
     public static function otherBranchBalance(string $q, int $branchId): float
     {
