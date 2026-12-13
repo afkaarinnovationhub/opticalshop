@@ -50,7 +50,7 @@ $groups = [
     ],
     'Suppliers' => [
         ['Suppliers',      '/suppliers',     'suppliers.manage', 'building'],
-        ['Purchase Invoices','/purchases',   'suppliers.manage', 'list'],
+        ['Supplier Debts', '/purchases',    'suppliers.manage', 'cash'],
     ],
     'Admin' => [
         ['Reports',        '/reports',       'reports.view',     'chart'],

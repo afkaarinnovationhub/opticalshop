@@ -33,7 +33,11 @@
 </style>
 </head>
 <body>
+<?php if (input('embed')): /* shown inside the app popup */ ?>
+<style>body { background: #fff !important; } .sheet { box-shadow: none; }</style>
+<?php else: ?>
 <div class="toolbar"><button class="primary" onclick="window.print()">Print</button><a href="<?= url('/suppliers/' . (int) $pay['supplier_id']) ?>">Back to supplier</a></div>
+<?php endif; ?>
 <div class="sheet">
     <?php if ($void): ?><div class="stamp">VOID</div><?php endif; ?>
     <header>

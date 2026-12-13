@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\Controller;
+use App\Core\Database as DB;
 use App\Core\Validator;
 use App\Models\AuditLog;
 use App\Models\PaymentMethod;
@@ -53,17 +54,13 @@ final class SupplierController extends Controller
         // "+ New" supplier on Receive goods: select the new supplier there, stay on the page.
         modal_created(['type' => 'supplier', 'id' => $id, 'name' => $data['name']]);
         flash('success', 'Supplier "' . $data['name'] . '" added.');
-        redirect('/suppliers/' . $id);
+        $this->toList('/suppliers/' . $id);
     }
 
     public function show(int $id): void
     {
         $s = Supplier::find($id) ?? $this->notFound('Supplier not found.');
-        if (is_modal_request()) {
-            header('X-Modal-Navigate: ' . url('/suppliers/' . $id));
-            echo '<div data-modal-fragment></div>';
-            exit;
-        }
+        // Opened from the suppliers list it shows in the popup (no id in the address bar).
         $this->view('suppliers/show', [
             'title'     => $s['name'],
             'supplier'  => $s,
@@ -88,23 +85,87 @@ final class SupplierController extends Controller
             AuditLog::log('supplier.update', 'supplier', $id, $ch);
         }
         flash('success', 'Supplier updated.');
-        redirect('/suppliers/' . $id);
+        $this->toList('/suppliers/' . $id);
     }
 
-    /** Pay the supplier: oldest open invoices are settled first. */
+    /** Saved in a popup: close it and refresh the page behind (suppliers list). Else go to $fallback. */
+    private function toList(string $fallback): void
+    {
+        if (is_modal_request()) {
+            $ref = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+            $same = $ref !== '' && parse_url($ref, PHP_URL_HOST) === ($_SERVER['HTTP_HOST'] ?? '');
+            header('X-Modal-Navigate: ' . ($same ? $ref : url('/suppliers')));
+            echo '<div data-modal-fragment></div>';
+            exit;
+        }
+        redirect($fallback);
+    }
+
+    /** Popup: pay a supplier (oldest open invoices first). */
+    public function payForm(int $id): void
+    {
+        $s = Supplier::find($id) ?? $this->notFound('Supplier not found.');
+        $this->view('suppliers/pay', [
+            'title'   => 'Pay supplier',
+            's'       => $s,
+            'methods' => PaymentMethod::all(true),
+        ]);
+    }
+
     public function pay(int $id): void
     {
-        Supplier::find($id) ?? $this->notFound('Supplier not found.');
-        $branchId = $this->requireBranch('/suppliers/' . $id);
+        $s = Supplier::find($id) ?? $this->notFound('Supplier not found.');
+        $branchId = $this->requireBranch(is_modal_request() ? '/suppliers/' . $id . '/pay' : '/suppliers/' . $id);
         try {
             $pid = PurchaseService::pay($id, $branchId, (int) input('method_id', 0), input('amount', 0), (string) input('reference', ''), (string) input('notes', ''));
         } catch (\DomainException $e) {
             flash('error', $e->getMessage());
-            redirect('/suppliers/' . $id);
+            redirect(is_modal_request() ? '/suppliers/' . $id . '/pay' : '/suppliers/' . $id);
             return;
+        }
+        // Popup on the suppliers list: show the payment voucher in the same popup.
+        if (is_modal_request()) {
+            $no = (string) DB::value('SELECT voucher_no FROM supplier_payments WHERE id = ?', [$pid]);
+            header('X-Modal-Doc: ' . url('/supplier-payments/' . $pid . '/print'));
+            header('X-Modal-Back: ' . url('/suppliers/' . $id . '/statement'));
+            header('X-Modal-Title: ' . rawurlencode('Payment voucher · ' . $no . ' · ' . $s['name']));
+            echo '<div data-modal-fragment></div>';
+            exit;
         }
         flash('success', 'Payment recorded. You can print the payment voucher below.');
         redirect('/suppliers/' . $id . '?voucher=' . $pid);
+    }
+
+    /** Popup: the supplier's account statement (invoices and payments with a running balance). */
+    public function statement(int $id): void
+    {
+        $s = Supplier::find($id) ?? $this->notFound('Supplier not found.');
+        $this->view('suppliers/statement', [
+            'title' => $s['name'] . ' · Statement',
+            's'     => $s,
+            'lines' => Supplier::statement($id),
+        ]);
+    }
+
+    /** Printable statement (A4), shown in the popup's document viewer. */
+    public function statementPrint(int $id): void
+    {
+        $s = Supplier::find($id) ?? $this->notFound('Supplier not found.');
+        $branch = \App\Models\Branch::find((int) (Auth::branchId() ?? Auth::user()['branch_id']));
+        $this->view('suppliers/statement_print', [
+            's'        => $s,
+            'lines'    => Supplier::statement($id),
+            'branch'   => $branch,
+            'logo'     => \App\Models\Branch::logoFor($branch),
+            'shopName' => \App\Models\Setting::get('shop_name', ''),
+        ], null);
+    }
+
+    /** Popup: form to add an old debt. */
+    public function openingForm(int $id): void
+    {
+        $s = Supplier::find($id) ?? $this->notFound('Supplier not found.');
+        $this->view('suppliers/opening', ['title' => 'Add old debt', 's' => $s]);
     }
 
     /** Add an old debt (owed before the system) to an existing supplier. */

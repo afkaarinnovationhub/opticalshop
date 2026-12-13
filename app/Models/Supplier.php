@@ -12,7 +12,9 @@ final class Supplier
                             (SELECT COALESCE(SUM(p.balance), 0) FROM purchases p WHERE p.supplier_id = s.id AND p.status IN ('unpaid','partial')) AS owed,
                             (SELECT COALESCE(SUM(p.balance), 0) FROM purchases p WHERE p.supplier_id = s.id AND p.status IN ('unpaid','partial')
                                 AND p.due_date IS NOT NULL AND p.due_date < CURDATE()) AS overdue,
-                            (SELECT MAX(p.invoice_date) FROM purchases p WHERE p.supplier_id = s.id AND p.status <> 'void') AS last_purchase";
+                            (SELECT MAX(p.invoice_date) FROM purchases p WHERE p.supplier_id = s.id AND p.status <> 'void') AS last_purchase,
+                            (SELECT COUNT(*) FROM purchases p WHERE p.supplier_id = s.id AND p.status <> 'void') AS invoices,
+                            (SELECT COALESCE(SUM(sp.amount), 0) FROM supplier_payments sp WHERE sp.supplier_id = s.id AND sp.status = 'active') AS paid";
 
     public static function find(int $id): ?array
     {
@@ -63,6 +65,35 @@ final class Supplier
     public static function nameExists(string $name, ?int $except = null): bool
     {
         return (bool) DB::value('SELECT 1 FROM suppliers WHERE LOWER(name) = LOWER(?) AND id <> ?', [$name, $except ?? 0]);
+    }
+
+    /**
+     * Account statement: every invoice (debt +) and payment (debt −) in date order,
+     * with the running balance after each line. Void documents are left out.
+     */
+    public static function statement(int $supplierId): array
+    {
+        $rows = DB::fetchAll(
+            "SELECT * FROM (
+                SELECT 'invoice' AS kind, p.id, p.purchase_no AS number, p.type AS sub, p.supplier_invoice_no AS ref,
+                       p.invoice_date AS day, p.created_at AS at, p.total AS amount, p.balance AS open_balance, p.status
+                  FROM purchases p WHERE p.supplier_id = ? AND p.status <> 'void'
+                UNION ALL
+                SELECT 'payment', sp.id, sp.voucher_no, m.name, sp.reference,
+                       DATE(sp.created_at), sp.created_at, sp.amount, 0, sp.status
+                  FROM supplier_payments sp JOIN payment_methods m ON m.id = sp.payment_method_id
+                 WHERE sp.supplier_id = ? AND sp.status = 'active'
+             ) t ORDER BY day, at, kind, id",
+            [$supplierId, $supplierId]
+        );
+        $bal = 0;
+        foreach ($rows as &$r) {
+            $c = (int) round((float) $r['amount'] * 100);
+            $bal += $r['kind'] === 'invoice' ? $c : -$c;
+            $r['running'] = $bal / 100;
+        }
+        unset($r);
+        return array_reverse($rows); // newest first
     }
 
     public static function payments(int $supplierId): array

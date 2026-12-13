@@ -1,23 +1,12 @@
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>
         <h1 class="page-title">Suppliers</h1>
-        <p class="text-sm text-slate-500">Who you buy from, what you owe them, and what you have paid.</p>
+        <p class="mt-1 text-sm text-slate-500">The companies you buy from. Debts and statements are under <a class="font-medium text-slate-900 underline underline-offset-2" href="<?= url('/purchases') ?>">Supplier debts</a>.</p>
     </div>
     <div class="flex gap-2">
-        <a href="<?= url('/purchases') ?>" class="btn-light">Purchase invoices</a>
-        <a href="<?= url('/stock/in') ?>" class="btn-light">Receive goods</a>
+        <a href="<?= url('/purchases') ?>" class="btn-light">Supplier debts</a>
         <a href="<?= url('/suppliers/create') ?>" data-modal class="btn-primary">+ New supplier</a>
     </div>
-</div>
-
-<div class="mb-4 grid gap-4 sm:grid-cols-3">
-    <div class="card card-body"><div class="text-xs text-slate-500">Suppliers</div><div class="mt-1 text-xl font-semibold"><?= count($suppliers) ?></div></div>
-    <a href="<?= url('/suppliers', ['filter' => 'owing']) ?>" class="card card-body block hover:border-brand-300">
-        <div class="text-xs text-slate-500">You owe suppliers (all)</div>
-        <div class="mt-1 text-xl font-semibold <?= $owedTotal > 0 ? 'text-red-600' : 'text-emerald-600' ?>"><?= money($owedTotal) ?></div></a>
-    <a href="<?= url('/purchases', ['status' => 'overdue']) ?>" class="card card-body block hover:border-brand-300">
-        <div class="text-xs text-slate-500">Overdue (past due date)</div>
-        <div class="mt-1 text-xl font-semibold text-amber-600"><?= money(array_sum(array_column($suppliers, 'overdue'))) ?></div></a>
 </div>
 
 <form method="get" action="<?= url('/suppliers') ?>" class="card card-body mb-4 flex flex-wrap items-end gap-3">
@@ -38,14 +27,23 @@
         <tbody>
         <?php if (!$suppliers): ?><tr><td colspan="6" class="py-10 text-center text-slate-400">No suppliers yet. Add your first supplier.</td></tr><?php endif; ?>
         <?php foreach ($suppliers as $s): ?>
-            <tr class="cursor-pointer <?= $s['active'] ? '' : 'opacity-50' ?>" onclick="if(!event.target.closest('a'))location.href='<?= url('/suppliers/' . (int) $s['id']) ?>'">
-                <td><a class="font-medium text-slate-800 hover:text-brand-600" href="<?= url('/suppliers/' . (int) $s['id']) ?>"><?= e($s['name']) ?></a></td>
+            <tr class="<?= $s['active'] ? '' : 'opacity-50' ?>">
+                <td><div class="flex items-center gap-3">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-700"><?= e(mb_strtoupper(mb_substr($s['name'], 0, 1))) ?></span>
+                    <span class="font-medium text-slate-900"><?= e($s['name']) ?></span></div></td>
                 <td class="text-sm"><?= e($s['contact_person']) ?><div class="text-xs text-slate-500"><?= e($s['phone']) ?></div></td>
                 <td class="text-sm"><?= $s['last_purchase'] ? e(format_date($s['last_purchase'])) : '<span class="text-slate-400">—</span>' ?></td>
                 <td class="text-right tabular-nums"><?= money($s['purchased']) ?></td>
                 <td class="text-right font-semibold tabular-nums <?= $s['owed'] > 0 ? 'text-red-600' : 'text-slate-400' ?>">
                     <?= money($s['owed']) ?><?= $s['overdue'] > 0 ? '<div class="text-xs font-normal text-amber-600">' . money($s['overdue']) . ' overdue</div>' : '' ?></td>
-                <td class="text-right"><a class="btn-light btn-sm" href="<?= url('/suppliers/' . (int) $s['id']) ?>">Open</a></td>
+                <td class="text-right">
+                    <div class="inline-flex gap-2">
+                        <?php if ($s['owed'] > 0): ?>
+                            <a class="btn-primary btn-sm" href="<?= url('/suppliers/' . (int) $s['id'] . '/pay') ?>" data-modal>Pay</a>
+                        <?php endif; ?>
+                        <a class="btn-light btn-sm" data-modal href="<?= url('/suppliers/' . (int) $s['id'] . '/edit') ?>">Edit</a>
+                    </div>
+                </td>
             </tr>
         <?php endforeach; ?>
         </tbody>

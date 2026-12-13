@@ -150,12 +150,18 @@ $router->post('/suppliers',                  [SupplierController::class, 'store'
 $router->get('/suppliers/{id}',              [SupplierController::class, 'show'],    'suppliers.manage');
 $router->get('/suppliers/{id}/edit',         [SupplierController::class, 'edit'],    'suppliers.manage');
 $router->post('/suppliers/{id}',             [SupplierController::class, 'update'],  'suppliers.manage');
+$router->get('/suppliers/{id}/statement',    [SupplierController::class, 'statement'],      'suppliers.manage');
+$router->get('/suppliers/{id}/statement/print', [SupplierController::class, 'statementPrint'], 'suppliers.manage');
+$router->get('/suppliers/{id}/pay',          [SupplierController::class, 'payForm'], 'suppliers.manage');
 $router->post('/suppliers/{id}/pay',         [SupplierController::class, 'pay'],     'suppliers.manage');
+$router->get('/suppliers/{id}/opening',      [SupplierController::class, 'openingForm'], 'suppliers.manage');
 $router->post('/suppliers/{id}/opening',     [SupplierController::class, 'opening'], 'suppliers.manage');
 $router->get('/purchases',                   [PurchaseController::class, 'index'],   'suppliers.manage');
 $router->get('/purchases/{id}',              [PurchaseController::class, 'show'],    'suppliers.manage');
 $router->get('/purchases/{id}/print',        [PurchaseController::class, 'print'],   'suppliers.manage');
 $router->post('/purchases/{id}/pay',         [PurchaseController::class, 'pay'],     'suppliers.manage');
+$router->get('/purchases/{id}/void',         [PurchaseController::class, 'voidForm'], 'suppliers.manage');
 $router->post('/purchases/{id}/void',        [PurchaseController::class, 'void'],    'suppliers.manage');
 $router->get('/supplier-payments/{id}/print',[PurchaseController::class, 'voucher'], 'suppliers.manage');
+$router->get('/supplier-payments/{id}/void', [PurchaseController::class, 'voidPaymentForm'], 'suppliers.manage');
 $router->post('/supplier-payments/{id}/void',[PurchaseController::class, 'voidPayment'], 'suppliers.manage');

@@ -12,7 +12,7 @@
  */
 (function () {
   const base = (document.querySelector('meta[name="app-base"]') || {}).content || '';
-  const STAY = [base + '/customers', base + '/exams', base + '/suppliers']; // sections that open inside the modal
+  const STAY = [base + '/customers', base + '/exams', base + '/suppliers', base + '/purchases', base + '/supplier-payments']; // sections that open inside the modal
   let root, panel, body, titleEl, subEl, dirty = false, busy = false;
   // Opened from a [data-modal-pick] link: a record created inside is handed back to the page
   // (window event "modal-created") instead of navigating away.
@@ -28,7 +28,8 @@
     root.setAttribute('aria-modal', 'true');
     root.innerHTML =
       '<div class="app-modal-backdrop absolute inset-0 bg-black/40 backdrop-blur-[2px]" data-modal-close></div>' +
-      '<div class="pointer-events-none relative flex min-h-full items-center justify-center p-3 sm:p-6">' +
+      // On large screens the sidebar stays visible, so centre the popup in the content area beside it.
+      '<div class="pointer-events-none relative flex min-h-full items-center justify-center p-3 sm:p-6' + (document.querySelector('aside') ? ' lg:pl-[calc(272px+1.5rem)]' : '') + '">' +
       '  <div class="app-modal-panel pointer-events-auto flex max-h-[calc(100vh-1.5rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-slate-50 shadow-2xl ring-1 ring-black/5 sm:max-h-[calc(100vh-3rem)]">' +
       '    <div class="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-4">' +
       '      <div class="min-w-0">' +
@@ -113,6 +114,8 @@
       const nav = res.headers.get('X-Modal-Navigate');
       if (nav) { dirty = false; location.href = nav; return; }
       // A payment was saved: show its receipt in the same popup (page behind refreshes on close).
+      const docUrl = res.headers.get('X-Modal-Doc');
+      if (docUrl) { dirty = true; busy = false; doc(docUrl, { title: decodeURIComponent(res.headers.get('X-Modal-Title') || ''), sub: 'Payment saved. Print the voucher or close this window.', back: res.headers.get('X-Modal-Back') || '' }); return; }
       const rec = res.headers.get('X-Modal-Receipt');
       if (rec) { dirty = true; busy = false; receipt(parseInt(rec, 10), { autoprint: true, title: decodeURIComponent(res.headers.get('X-Modal-Title') || '') }); return; }
       const html = await res.text();
@@ -226,6 +229,39 @@
     setTimeout(function () { const p = body.querySelector('[data-print]'); p && p.focus(); }, 30);
   }
 
+  /** Show a printable document (e.g. a payment voucher) inside the popup, with Print / Close. */
+  function doc(url, opts) {
+    opts = opts || {};
+    if (!root) build();
+    root.classList.remove('hidden');
+    document.documentElement.classList.add('overflow-hidden');
+    titleEl.textContent = opts.title || 'Document';
+    subEl.textContent = opts.sub || 'Print it or close this window.';
+    subEl.classList.remove('hidden');
+    panel.classList.add('bg-white');
+    panel.classList.remove('bg-slate-50');
+    Object.values(SIZES).forEach(c => panel.classList.remove(c));
+    panel.classList.add(SIZES.lg);
+    body.innerHTML =
+      '<div class="-m-6">' +
+      '  <div class="bg-slate-100 p-4 sm:p-5"><iframe title="Document" class="block w-full rounded-lg border border-slate-200 bg-white" style="height:min(68vh,760px)"></iframe></div>' +
+      '  <div class="sticky bottom-0 flex items-center gap-2 border-t border-slate-200 bg-white px-6 py-4">' +
+      (opts.back ? '    <button type="button" class="btn-light" data-back>&larr; Back</button>' : '') +
+      '    <span class="flex-1"></span>' +
+      '    <button type="button" class="btn-light" data-modal-close>Close</button>' +
+      '    <button type="button" class="btn-primary" data-print>Print</button>' +
+      '  </div>' +
+      '</div>';
+    const frame = body.querySelector('iframe');
+    frame.src = url + (url.indexOf('?') > -1 ? '&' : '?') + 'embed=1';
+    const backBtn = body.querySelector('[data-back]');
+    if (backBtn) backBtn.addEventListener('click', function () { load(opts.back); });
+    body.querySelector('[data-print]').addEventListener('click', function () {
+      try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (_) { window.open(frame.src, '_blank'); }
+    });
+    setTimeout(function () { const p = body.querySelector('[data-print]'); p && p.focus(); }, 30);
+  }
+
   /** Scripts inserted with innerHTML don't run; re-create them so they do. */
   function runScripts(el) {
     el.querySelectorAll('script').forEach(function (old) {
@@ -246,9 +282,17 @@
     if (dirty || forceReload) { dirty = false; location.reload(); }
   }
 
-  window.Modal = { open: load, close: close, receipt: receipt };
+  window.Modal = { open: load, close: close, receipt: receipt, doc: doc };
 
   document.addEventListener('DOMContentLoaded', build);
+  // <a href="…/print" data-doc data-title="…"> shows a printable document in the popup.
+  document.addEventListener('click', function (e) {
+    const a = e.target.closest('a[data-doc]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    doc(a.href, { title: a.dataset.title || 'Document', back: a.dataset.back || '' });
+  }, true);
   // <a href="…/receipt" data-receipt="ID" [data-format="a4"]> shows the receipt in the popup.
   document.addEventListener('click', function (e) {
     const a = e.target.closest('a[data-receipt]');

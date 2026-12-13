@@ -31,7 +31,11 @@
 </style>
 </head>
 <body>
+<?php if (input('embed')): /* shown inside the app popup */ ?>
+<style>body { background: #fff !important; } .sheet { box-shadow: none; margin: 0 auto; }</style>
+<?php else: ?>
 <div class="toolbar"><button class="primary" onclick="window.print()">Print</button><a href="<?= url('/purchases/' . (int) $p['id']) ?>">Back</a></div>
+<?php endif; ?>
 <div class="sheet">
     <?php if ($void): ?><div class="stamp">VOID</div><?php endif; ?>
     <header>

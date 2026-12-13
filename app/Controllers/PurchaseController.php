@@ -16,19 +16,24 @@ use App\Services\PurchaseService;
 /** Purchase invoices (payables), supplier payment vouchers. */
 final class PurchaseController extends Controller
 {
+    /** Supplier debts: every company you buy from with what you owe; click one for its statement. */
     public function index(): void
     {
-        $f = [
-            'q'        => (string) input('q', ''),
-            'supplier' => (int) input('supplier', 0) ?: '',
-            'status'   => (string) input('status', ''),
-            'from'     => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) input('from', '')) ? input('from') : '',
-            'to'       => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) input('to', '')) ? input('to') : '',
-            'branch'   => Auth::branchId(),
-        ];
-        [$rows, $pager, $tot] = Purchase::list($f);
-        $this->view('purchases/index', [
-            'title' => 'Purchase invoices', 'rows' => $rows, 'pager' => $pager, 'tot' => $tot, 'f' => $f, 'suppliers' => Supplier::options(),
+        $q = trim((string) input('q', ''));
+        $show = input('show') === 'all' ? 'all' : 'owing';
+        $rows = array_values(array_filter(Supplier::list($q, 'all'), fn ($r) => (int) $r['invoices'] > 0 || (float) $r['owed'] > 0));
+        $owing = array_values(array_filter($rows, fn ($r) => (float) $r['owed'] > 0));
+        $this->view('purchases/debts', [
+            'title'   => 'Supplier debts',
+            'q'       => $q,
+            'show'    => $show,
+            'rows'    => $show === 'all' ? $rows : $owing,
+            'counts'  => ['owing' => count($owing), 'all' => count($rows)],
+            'totals'  => [
+                'owed'    => array_sum(array_column($rows, 'owed')),
+                'overdue' => array_sum(array_column($rows, 'overdue')),
+                'paid'    => array_sum(array_column($rows, 'paid')),
+            ],
         ]);
     }
 
@@ -60,28 +65,75 @@ final class PurchaseController extends Controller
         redirect('/purchases/' . $id . '?voucher=' . $pid);
     }
 
+    /** Popup: ask for the reason before voiding an invoice. */
+    public function voidForm(int $id): void
+    {
+        $p = Purchase::find($id) ?? $this->notFound('Invoice not found.');
+        $this->view('purchases/void', [
+            'title'  => 'Void purchase invoice',
+            'kind'   => 'invoice',
+            'number' => $p['purchase_no'],
+            'amount' => $p['total'],
+            'action' => url('/purchases/' . $id . '/void'),
+            'back'   => url('/suppliers/' . (int) $p['supplier_id'] . '/statement'),
+            'note'   => 'The invoice is cancelled and its goods are taken back out of stock. Only possible when nothing has been paid on it.',
+        ]);
+    }
+
     public function void(int $id): void
     {
-        Purchase::find($id) ?? $this->notFound('Invoice not found.');
+        $p = Purchase::find($id) ?? $this->notFound('Invoice not found.');
+        // From the statement popup: always return to the statement.
+        $to = is_modal_request() ? '/suppliers/' . (int) $p['supplier_id'] . '/statement' : '/purchases/' . $id;
         $reason = trim((string) input('reason', ''));
         if (mb_strlen($reason) < 3) {
             flash('error', 'A reason is required.');
-            redirect('/purchases/' . $id);
+            redirect($to);
         }
         try {
             PurchaseService::voidPurchase($id, $reason);
         } catch (\DomainException | \RuntimeException $e) {
             flash('error', $e->getMessage());
-            redirect('/purchases/' . $id);
+            redirect($to);
             return;
         }
-        flash('success', 'Purchase invoice voided and the goods taken back out of stock.');
-        redirect('/purchases/' . $id);
+        flash('success', 'Purchase invoice ' . $p['purchase_no'] . ' voided and the goods taken back out of stock.');
+        redirect($to);
+    }
+
+    /** Popup: ask for the reason before voiding a payment voucher. */
+    public function voidPaymentForm(int $id): void
+    {
+        $pay = DB::fetch('SELECT * FROM supplier_payments WHERE id = ?', [$id]) ?? $this->notFound('Payment not found.');
+        $this->view('purchases/void', [
+            'title'  => 'Void payment',
+            'kind'   => 'payment',
+            'number' => $pay['voucher_no'],
+            'amount' => $pay['amount'],
+            'action' => url('/supplier-payments/' . $id . '/void'),
+            'back'   => url('/suppliers/' . (int) $pay['supplier_id'] . '/statement'),
+            'note'   => 'The payment is cancelled and the amount is owed to the supplier again.',
+        ]);
     }
 
     public function voidPayment(int $id): void
     {
         $pay = DB::fetch('SELECT * FROM supplier_payments WHERE id = ?', [$id]) ?? $this->notFound('Payment not found.');
+        if (is_modal_request()) {
+            // From the statement popup: come back to the statement.
+            $reason = trim((string) input('reason', ''));
+            $to = '/suppliers/' . (int) $pay['supplier_id'] . '/statement';
+            try {
+                if (mb_strlen($reason) < 3) {
+                    throw new \DomainException('A reason is required to void a payment.');
+                }
+                PurchaseService::voidPayment($id, $reason);
+                flash('success', 'Payment ' . $pay['voucher_no'] . ' voided. The amount is owed again.');
+            } catch (\DomainException $e) {
+                flash('error', $e->getMessage());
+            }
+            redirect($to);
+        }
         $reason = trim((string) input('reason', ''));
         if (mb_strlen($reason) < 3) {
             flash('error', 'A reason is required to void a payment.');
